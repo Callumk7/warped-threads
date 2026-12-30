@@ -49,7 +49,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         {children}
         <TanStackDevtools
           config={{
-            position: "bottom-right",
+            // The other corner holds the composer's Send button.
+            position: "bottom-left",
           }}
           plugins={[
             {

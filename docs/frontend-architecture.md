@@ -79,7 +79,7 @@ Use validated search parameters for panels, filters and sorting. Test browser hi
 
 TanStack Start handles SSR and client hydration. `src/routes/__root.tsx` owns the HTML shell, head, scripts and devtools, and `src/router.tsx` creates a fresh Query client per router (and therefore per SSR request). `src/routeTree.gen.ts` is generated; change the route files, not the generated tree.
 
-Create the directories below only when there is code to put in them. The home route is intentionally small and does not need a feature directory.
+Create the directories below only when there is code to put in them. The home route (`/`) composes the workspace: it keeps the open channel, task or page in the URL (`?channel=design&task=…`) and passes links and callbacks to views in `src/features/`. This is a scaffold for trying layouts, not a decision between search parameters and the example URLs above.
 
 | Area              | Responsibility                                                                      |
 | ----------------- | ----------------------------------------------------------------------------------- |
@@ -98,9 +98,13 @@ Create the directories below only when there is code to put in them. The home ro
 - Domain schemas and types can be consumed by any layer. The domain must not import routing, UI, collections, transport or persistence code.
 - Use relative imports within a module (for example `./message-list`) and `#/` for imports across `src/` boundaries (for example `#/domain/message`). Import documented exports, not another module's private files. Use `import type` for type-only dependencies.
 
+### Styling
+
+Style with Tailwind utilities in the markup. `src/styles.css` holds only Tailwind setup, shared tokens, density values and base rules. Colours are theme tokens (`bg-surface-muted`), and density-aware sizes come from the nearest `data-density` container (`px-row-x`, `text-ui`, `min-h-control`). Write a stylesheet only for markup we can't add classes to, and say why in the file. The one exception today is `src/routes/dev/editor/-editor.css`, for elements that Tiptap generates.
+
 ### Test placement
 
-Co-locate unit and module integration tests with their owner as `*.test.ts` or `*.test.tsx` (for example `src/domain/message.test.ts`). Put route-level and cross-feature tests outside the generated route directory, under `tests/`, so file-based routing doesn't pick them up. Use `vite-plus/test` and run `vp test`. Keep fixtures with the tests that use them unless they also serve as a runtime data adapter.
+Put tests in a `__tests__/` directory beside the code they cover, named `*.test.ts` or `*.test.tsx`. For example, `src/domain/message.ts` is covered by `src/domain/__tests__/message.test.ts`. Route and cross-feature tests follow the same rule, so home route tests are in `src/routes/__tests__/`. `routeFileIgnorePattern` in `tsr.config.json` keeps those directories out of route generation. Use `vite-plus/test` and run `vp test`. Keep fixtures with the tests that use them unless they also serve as a runtime data adapter.
 
 ```mermaid
 flowchart TD

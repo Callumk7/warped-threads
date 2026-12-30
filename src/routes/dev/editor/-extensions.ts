@@ -32,7 +32,7 @@ function resourceMention(popup?: MentionPopup) {
       };
     },
   }).configure({
-    HTMLAttributes: { class: "ep-mention" },
+    HTMLAttributes: { class: "rounded-sm bg-surface-selected px-[0.2rem]" },
     suggestion: {
       items: ({ query }) =>
         mentionItems.filter(({ label }) => label.toLowerCase().includes(query.toLowerCase())),

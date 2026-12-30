@@ -1,6 +1,6 @@
 import { expect, it } from "vite-plus/test";
 
-import { actorById, densityPreviewSample } from "./density-preview-sample";
+import { actorById, densityPreviewSample } from "../density-preview-sample";
 
 it("links the sample conversation to the investigation task", () => {
   const linked = densityPreviewSample.messages.filter((message) =>

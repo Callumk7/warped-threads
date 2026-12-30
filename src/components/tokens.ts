@@ -1,4 +1,4 @@
-/** Neutral monochrome tokens used by the density preview and primitives. Keep in sync with `src/styles.css`. */
+/** Neutral monochrome tokens used by the workspace and primitives. Keep in sync with `src/styles.css`. */
 export const colorTokens = {
   surface: "#ffffff",
   surfaceMuted: "#f3f3f3",
@@ -8,6 +8,7 @@ export const colorTokens = {
   text: "#111111",
   textMuted: "#3d3d3d",
   textInverse: "#ffffff",
+  primaryHover: "#2a2a2a",
   border: "#767676",
   borderStrong: "#111111",
   focus: "#111111",

@@ -11,9 +11,16 @@ vp install
 vp run dev
 ```
 
-Open <http://localhost:3000>. No database, credentials or environment file is required. The home route renders on the server; after hydration, the TanStack Devtools button in the lower-right opens the Router and Query panels.
+Open <http://localhost:3000>. No database, credentials or environment file is required. The home route is a workspace with local sample data: switch channels, send messages, and open the tasks and pages that a conversation links to. Messages you send last until you refresh. In development, the TanStack Devtools button in the lower-left opens the Router and Query panels.
 
-The isolated density preview is at <http://localhost:3000/preview>. It compares compact and spacious layouts of the same conversation and linked task. Notes on the trade-offs are on that page and in [docs/density-preview.md](docs/density-preview.md).
+Previews and spikes are kept at their own URLs, not linked from the workspace. The `/dev` routes return 404 in production.
+
+| Path                                                          | What it shows                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [`/preview`](http://localhost:3000/preview)                   | [Compact and spacious density](docs/density-preview.md)                  |
+| [`/dev/workspace`](http://localhost:3000/dev/workspace)       | [Workspace navigation prototype](docs/workspace-navigation-prototype.md) |
+| [`/dev/editor`](http://localhost:3000/dev/editor)             | [Rich text editor prototype](docs/rich-text-editor-prototype.md)         |
+| [`/dev/shared-views`](http://localhost:3000/dev/shared-views) | [TanStack DB spike](docs/tanstack-db-spike.md)                           |
 
 See [frontend architecture](docs/frontend-architecture.md#frontend-boundaries) for module boundaries, import conventions and where to put tests.
 

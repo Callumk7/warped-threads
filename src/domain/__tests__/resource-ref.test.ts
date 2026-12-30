@@ -1,7 +1,7 @@
 import { expect, it } from "vite-plus/test";
-import { taskIdSchema } from "./ids";
-import { resourceRefSchema } from "./resource-ref";
-import type { ResourceRef } from "./resource-ref";
+import { taskIdSchema } from "../ids";
+import { resourceRefSchema } from "../resource-ref";
+import type { ResourceRef } from "../resource-ref";
 
 it.each(["channel", "thread", "message", "project", "task", "page", "block"])(
   "accepts a %s reference",

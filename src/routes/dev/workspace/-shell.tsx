@@ -1,6 +1,9 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useMatchRoute } from "@tanstack/react-router";
 import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { NavLink } from "#/components/nav-row";
+import { SplitView } from "#/components/split-view";
+import { WorkspaceFrame } from "#/components/workspace-frame";
 import { prototypeResources } from "#/data/workspace-prototype";
 import type { PrototypeResource } from "#/data/workspace-prototype";
 import { panelLink, resourceLink } from "./-links";
@@ -10,42 +13,32 @@ type PanelResource = typeof thread | typeof task;
 type ViewMemory = { scrollTop: number; focusKey?: string };
 const NavigationMemory = createContext<Map<string, ViewMemory> | null>(null);
 
+const linkClass = "underline";
+const headingClass = "text-xl/normal font-[650]";
+
 export function PrototypeShell({ children }: { children: ReactNode }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const matchRoute = useMatchRoute();
   const [memory] = useState(() => new Map<string, ViewMemory>());
   return (
     <NavigationMemory value={memory}>
-      <div className="wp-shell" data-sidebar-collapsed={collapsed}>
-        <header className="wp-header">
-          <button
-            aria-expanded={!collapsed}
-            aria-controls="wp-sidebar"
-            onClick={() => setCollapsed(!collapsed)}
-          >
-            {collapsed ? "Show sidebar" : "Hide sidebar"}
-          </button>
-          <span>Workspace navigation · ENG-108 prototype</span>
-        </header>
-        <nav id="wp-sidebar" aria-label="Workspace resources" hidden={collapsed}>
-          <p>Workspace</p>
-          {Object.values(prototypeResources).map((resource) => (
-            <Link
-              key={resource.id}
-              {...resourceLink(resource)}
-              activeOptions={{ exact: true, includeSearch: false }}
-            >
-              {resource.label}
-            </Link>
-          ))}
-        </nav>
+      <WorkspaceFrame
+        density="compact"
+        title="Workspace navigation · ENG-108 prototype"
+        navLabel="Workspace resources"
+        nav={Object.values(prototypeResources).map((resource) => (
+          <NavLink
+            key={resource.id}
+            {...resourceLink(resource)}
+            label={resource.label}
+            selected={!!matchRoute({ ...resourceLink(resource), includeSearch: false })}
+          />
+        ))}
+      >
         {children}
-      </div>
+      </WorkspaceFrame>
     </NavigationMemory>
   );
 }
-
-const minPanel = 25;
-const maxPanel = 55;
 
 export function WorkspaceViews({
   primary,
@@ -54,59 +47,13 @@ export function WorkspaceViews({
   primary: PrototypeResource;
   panel?: PanelResource;
 }) {
-  const [width, setWidth] = useState(32);
-  const resize = (value: number) =>
-    setWidth(Math.min(maxPanel, Math.max(minPanel, Math.round(value))));
   return (
-    <div
-      className="wp-views"
-      data-panel-open={!!panel}
-      style={{ "--wp-panel-width": `${width}%` } as CSSProperties}
-    >
-      <ResourceView key={primary.id} resource={primary} region="primary" active={!panel} />
-      {panel && (
-        <>
-          <div
-            className="wp-divider"
-            role="separator"
-            aria-label="Resize contextual panel"
-            aria-controls="wp-panel"
-            aria-orientation="vertical"
-            aria-valuemin={minPanel}
-            aria-valuemax={maxPanel}
-            aria-valuenow={width}
-            aria-valuetext={`${width}% of content area`}
-            tabIndex={0}
-            onKeyDown={(event) => {
-              const next = {
-                ArrowLeft: width + 2,
-                ArrowRight: width - 2,
-                Home: minPanel,
-                End: maxPanel,
-              };
-              if (!(
-                event.key === "ArrowLeft" ||
-                event.key === "ArrowRight" ||
-                event.key === "Home" ||
-                event.key === "End"
-              ))
-                return;
-              event.preventDefault();
-              resize(next[event.key]);
-            }}
-            onPointerDown={(event) => {
-              if (event.button === 0) event.currentTarget.setPointerCapture(event.pointerId);
-            }}
-            onPointerMove={(event) => {
-              if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
-              const bounds = event.currentTarget.parentElement?.getBoundingClientRect();
-              if (bounds?.width) resize((100 * (bounds.right - event.clientX)) / bounds.width);
-            }}
-          />
-          <ResourceView key={panel.id} resource={panel} region="panel" active />
-        </>
-      )}
-    </div>
+    <SplitView
+      primary={
+        <ResourceView key={primary.id} resource={primary} region="primary" active={!panel} />
+      }
+      panel={panel && <ResourceView key={panel.id} resource={panel} region="panel" active />}
+    />
   );
 }
 
@@ -150,7 +97,7 @@ function ResourceView({
 
   return (
     <Container
-      className="wp-view"
+      className="h-full space-y-3 overflow-auto p-4 wrap-anywhere"
       id={`wp-${region}`}
       aria-labelledby={headingId}
       ref={view}
@@ -162,11 +109,12 @@ function ResourceView({
       }}
     >
       {inPanel && (
-        <div className="wp-panel-actions">
-          <Link {...resourceLink(resource)} data-wp-focus="standalone">
+        <div className="flex flex-wrap justify-between gap-2">
+          <Link className={linkClass} {...resourceLink(resource)} data-wp-focus="standalone">
             Open full view
           </Link>
           <Link
+            className={linkClass}
             {...resourceLink(channel)}
             replace
             resetScroll={false}
@@ -176,7 +124,7 @@ function ResourceView({
           </Link>
         </div>
       )}
-      <Heading id={headingId} ref={heading} tabIndex={-1}>
+      <Heading id={headingId} ref={heading} tabIndex={-1} className={headingClass}>
         {resource.label}
       </Heading>
       <p>{resource.summary}</p>
@@ -191,15 +139,15 @@ function ResourceContent({ resource, inPanel }: { resource: PrototypeResource; i
       return (
         <>
           <Draft resource={resource} label="Channel draft" />
-          <h2>Channel timeline</h2>
-          <ol className="wp-timeline">
+          <h2 className={headingClass}>Channel timeline</h2>
+          <ol className="*:border-t *:border-border *:py-3">
             {Array.from({ length: 12 }, (_, index) => (
               <li key={index}>Earlier channel message {index + 1}</li>
             ))}
             <li>
               <strong>Agent note · Sign-in failure</strong>
               <p>Sign-in sometimes returns to the welcome screen. Related investigation below.</p>
-              <Link {...panelLink(thread)} data-wp-focus="open-thread">
+              <Link className={linkClass} {...panelLink(thread)} data-wp-focus="open-thread">
                 Open report thread
               </Link>
             </li>
@@ -215,7 +163,11 @@ function ResourceContent({ resource, inPanel }: { resource: PrototypeResource; i
           <p>Agent reply · See the investigation task for the next step.</p>
           <Draft resource={resource} label="Thread draft" />
           <p>
-            <Link {...(inPanel ? panelLink(task) : resourceLink(task))} data-wp-focus="open-task">
+            <Link
+              className={linkClass}
+              {...(inPanel ? panelLink(task) : resourceLink(task))}
+              data-wp-focus="open-task"
+            >
               Open linked task
             </Link>
           </p>
@@ -226,12 +178,13 @@ function ResourceContent({ resource, inPanel }: { resource: PrototypeResource; i
         <>
           <p>Status: investigating · Fixture task {task.id}</p>
           <p>
-            <Link {...resourceLink(page)} data-wp-focus="open-page">
+            <Link className={linkClass} {...resourceLink(page)} data-wp-focus="open-page">
               Read the authentication spec
             </Link>
           </p>
           <p>
             <Link
+              className={linkClass}
               {...(inPanel ? panelLink(thread) : resourceLink(thread))}
               data-wp-focus="source-thread"
             >
@@ -243,10 +196,10 @@ function ResourceContent({ resource, inPanel }: { resource: PrototypeResource; i
     case "pages":
       return (
         <>
-          <h2>Sign-in flow</h2>
+          <h2 className={headingClass}>Sign-in flow</h2>
           <p>Placeholder for the source document. Use browser Back to return to the task.</p>
           <p>
-            <Link {...resourceLink(task)} data-wp-focus="linked-task">
+            <Link className={linkClass} {...resourceLink(task)} data-wp-focus="linked-task">
               Open standalone task
             </Link>
           </p>
@@ -267,11 +220,12 @@ function Draft({ resource, label }: { resource: PrototypeResource; label: string
   }, [key]);
 
   return (
-    <label className="wp-draft">
+    <label className="block max-w-lg">
       {label} (not sent)
       <textarea
         ref={input}
         rows={2}
+        className="block w-full resize-y border border-border bg-surface p-1.5"
         data-wp-focus="draft"
         onChange={(event) => {
           try {

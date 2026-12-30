@@ -1,5 +1,5 @@
 import { expect, it } from "vite-plus/test";
-import { messageSchema } from "./message";
+import { messageSchema } from "../message";
 
 const message = {
   id: "message-1",
