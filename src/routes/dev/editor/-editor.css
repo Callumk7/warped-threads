@@ -1,0 +1,136 @@
+.ep {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1rem;
+  background: white;
+  color: #222;
+  font:
+    0.9375rem / 1.5 system-ui,
+    sans-serif;
+}
+
+.ep section {
+  margin-top: 1.5rem;
+}
+
+.ep h1,
+.ep h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.ep-content h3 {
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+.ep-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.ep-toolbar button {
+  border: 1px solid #888;
+  border-radius: 0.25rem;
+  padding: 0.2rem 0.5rem;
+  background: #fafafa;
+}
+
+.ep-toolbar button:disabled {
+  opacity: 0.5;
+}
+
+.ep-comment {
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #aaa;
+  overflow-wrap: anywhere;
+}
+
+.ep-content {
+  min-height: 12rem;
+  padding: 0.75rem;
+  border: 1px solid #888;
+}
+
+.ep-composer {
+  min-height: 3rem;
+}
+
+.ep-content > * + * {
+  margin-top: 0.5rem;
+}
+
+.ep-content ul,
+.ep-content ol {
+  padding-left: 1.5rem;
+  list-style: disc;
+}
+
+.ep-content ol {
+  list-style: decimal;
+}
+
+.ep-content ul[data-type="taskList"] {
+  padding-left: 0;
+  list-style: none;
+}
+
+.ep-content ul[data-type="taskList"] li {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ep-content blockquote {
+  padding-left: 0.75rem;
+  border-left: 3px solid #aaa;
+}
+
+.ep-content table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.ep-content th,
+.ep-content td {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #aaa;
+  text-align: left;
+}
+
+.ep-content pre,
+.ep details pre {
+  overflow: auto;
+  max-height: 20rem;
+  padding: 0.5rem;
+  background: #f5f5f5;
+}
+
+.ep-mention {
+  padding: 0 0.2rem;
+  border-radius: 0.25rem;
+  background: #e3e3e3;
+}
+
+.ep-message {
+  white-space: pre-wrap;
+}
+
+.ep-popup {
+  border: 1px solid #888;
+  background: white;
+}
+
+.ep-popup button {
+  width: 100%;
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+}
+
+.ep-popup [data-selected="true"] {
+  background: #e3e3e3;
+}

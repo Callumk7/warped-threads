@@ -60,7 +60,7 @@ The schemas in `src/domain/` make these choices for the prototype:
 
 Keep page hierarchy separate from editor content. Pages can live at workspace or project level. Give blocks stable IDs so moving a paragraph does not break comments or links. This does not require storing every block as a separate record.
 
-Prototype a shared editor with a lightweight message mode and richer page and task-description modes. Tiptap is a candidate, not a commitment. Test headings, lists, checklists, quotes, code, tables, mentions and resource links. Evaluate structured JSON for editing and Markdown for interchange. Check that agent edits preserve block identity and app-specific references; plain Markdown alone may lose both.
+Prototype a shared editor with a lightweight message mode and richer page and task-description modes. Tiptap is a candidate, not a commitment. See the [ENG-103 prototype](rich-text-editor-prototype.md) for findings and a recommendation. Test headings, lists, checklists, quotes, code, tables, mentions and resource links. Evaluate structured JSON for editing and Markdown for interchange. Check that agent edits preserve block identity and app-specific references; plain Markdown alone may lose both.
 
 ## Workspace and navigation
 
