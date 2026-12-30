@@ -1,5 +1,6 @@
-import { Link, linkOptions } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { DbProvider, useLiveQuery } from "@tanstack/react-db";
+import { Link, linkOptions, useRouter } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { NavLink } from "#/components/nav-row";
@@ -7,9 +8,18 @@ import { ResourceLink } from "#/components/resource-link";
 import { SplitView } from "#/components/split-view";
 import { taskStatusLabels } from "#/components/task-link";
 import { WorkspaceFrame } from "#/components/workspace-frame";
-import { workspaceSample } from "#/data/workspace-sample";
+import {
+  actorsQuery,
+  channelsQuery,
+  messageQuery,
+  messagesQuery,
+  pagesQuery,
+  projectQuery,
+  tasksQuery,
+} from "#/data/workspace/queries";
+import type { WorkspaceStore } from "#/data/workspace/store";
+import type { Actor } from "#/domain/actor";
 import type { Channel } from "#/domain/channel";
-import { messageSchema } from "#/domain/message";
 import type { Page } from "#/domain/page";
 import type { ResourceRef } from "#/domain/resource-ref";
 import type { Task } from "#/domain/task";
@@ -18,24 +28,37 @@ import { PageDetail } from "#/features/pages/page-detail";
 import { TaskDetail } from "#/features/tasks/task-detail";
 
 import type { HomeSearch } from "./-home-search";
-
-const { workspace, viewer, actors, channels, project, tasks, pages, pageSections } =
-  workspaceSample;
+import { workspaceStoreFor } from "./-workspace-store";
 
 type Detail = { type: "task"; record: Task } | { type: "page"; record: Page };
 
-function findDetail({ task: taskId, page: pageId }: HomeSearch): Detail | undefined {
-  const task = tasks.find(({ id }) => id === taskId);
-  if (task) return { type: "task", record: task };
-  const page = pages.find(({ id }) => id === pageId);
-  return page && { type: "page", record: page };
+export function Home({ search }: { search: HomeSearch }) {
+  const store = workspaceStoreFor(useRouter());
+  return (
+    <DbProvider client={store.client}>
+      <HomeWorkspace store={store} search={search} />
+    </DbProvider>
+  );
 }
 
-export function Home({ search }: { search: HomeSearch }) {
+function HomeWorkspace({ store, search }: { store: WorkspaceStore; search: HomeSearch }) {
+  const { data: actors } = useLiveQuery({ query: actorsQuery });
+  const { data: channels } = useLiveQuery({ query: channelsQuery });
+  const { data: tasks } = useLiveQuery({ query: tasksQuery });
+  const { data: pages } = useLiveQuery({ query: pagesQuery });
+
   const channel = channels.find(({ id }) => id === search.channel) ?? channels[0];
+  const container = { type: "channel", id: channel.id } as const;
+  const { data: messages } = useLiveQuery({ query: messagesQuery(container) });
   const detail = findDetail(search);
 
-  const [messages, setMessages] = useState(workspaceSample.messages);
+  function findDetail({ task: taskId, page: pageId }: HomeSearch): Detail | undefined {
+    const task = tasks.find(({ id }) => id === taskId);
+    if (task) return { type: "task", record: task };
+    const page = pages.find(({ id }) => id === pageId);
+    return page && { type: "page", record: page };
+  }
+
   // Kept outside the composer, which remounts for each channel. Not rendered, so not state.
   const drafts = useRef(new Map<Channel["id"], string>());
   const heading = useRef<HTMLHeadingElement>(null);
@@ -77,18 +100,6 @@ export function Home({ search }: { search: HomeSearch }) {
     );
   }
 
-  function send(text: string) {
-    const message = messageSchema.parse({
-      id: `local-${messages.length + 1}`,
-      container: { type: "channel", id: channel.id },
-      authorId: viewer.id,
-      text,
-      createdAt: new Date().toISOString(),
-      references: [],
-    });
-    setMessages((current) => [...current, message]);
-  }
-
   return (
     <div
       onFocus={(event) => {
@@ -99,7 +110,7 @@ export function Home({ search }: { search: HomeSearch }) {
     >
       <WorkspaceFrame
         density="spacious"
-        title={workspace.name}
+        title={store.workspace.name}
         navLabel="Workspace"
         nav={
           <>
@@ -143,15 +154,13 @@ export function Home({ search }: { search: HomeSearch }) {
             <ChannelView
               key={channel.id}
               channel={channel}
-              messages={messages.filter(
-                ({ container }) => container.type === "channel" && container.id === channel.id,
-              )}
+              messages={messages}
               actors={actors}
               headingRef={heading}
               renderReference={renderReference}
               defaultDraft={drafts.current.get(channel.id)}
               onDraftChange={(draft) => drafts.current.set(channel.id, draft)}
-              onSend={send}
+              onSend={(text) => store.postMessage(container, text)}
             />
           }
           panel={
@@ -163,16 +172,15 @@ export function Home({ search }: { search: HomeSearch }) {
                 channel={channel}
               >
                 {detail.type === "task" ? (
-                  <TaskDetail
+                  <TaskPanel
                     task={detail.record}
-                    project={project}
-                    assignee={actors.find(({ id }) => id === detail.record.assigneeId)}
-                    source={findSource(detail.record)}
+                    actors={actors}
+                    channels={channels}
                     renderReference={renderReference}
                   />
                 ) : (
                   <PageDetail
-                    sections={pageSections.get(detail.record.id) ?? []}
+                    sections={store.pageSections.get(detail.record.id) ?? []}
                     linkedTasks={tasks.filter(({ references }) =>
                       references.some(({ type, id }) => type === "page" && id === detail.record.id),
                     )}
@@ -188,12 +196,36 @@ export function Home({ search }: { search: HomeSearch }) {
   );
 }
 
-function findSource(task: Task) {
-  const reference = task.references.find(({ type }) => type === "message");
-  const message = workspaceSample.messages.find(({ id }) => id === reference?.id);
+function TaskPanel({
+  task,
+  actors,
+  channels,
+  renderReference,
+}: {
+  task: Task;
+  actors: Actor[];
+  channels: Channel[];
+  renderReference: (reference: ResourceRef) => ReactNode;
+}) {
+  const source = task.references.find((reference) => reference.type === "message");
+  const { data: project } = useLiveQuery({ query: projectQuery(task.projectId) });
+  const { data: message } = useLiveQuery({
+    query: (q) => (source ? messageQuery(source.id)(q) : undefined),
+  });
   const author = actors.find(({ id }) => id === message?.authorId);
   const channel = channels.find(({ id }) => id === message?.container.id);
-  return message && author && channel && { message, author, channelName: channel.name };
+
+  return (
+    project && (
+      <TaskDetail
+        task={task}
+        project={project}
+        assignee={actors.find(({ id }) => id === task.assigneeId)}
+        source={message && author && channel && { message, author, channelName: channel.name }}
+        renderReference={renderReference}
+      />
+    )
+  );
 }
 
 function NavSection({ title, children }: { title: string; children: ReactNode }) {

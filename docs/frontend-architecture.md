@@ -123,7 +123,7 @@ flowchart TD
 
 - **TanStack Router:** active resources, open panels, filters and view selection. Loaders ensure the initial data is available.
 - **TanStack Query:** remote fetching, retries, request caching and SSR hydration.
-- **TanStack DB:** reactive collections and optimistic transactions. Views read shared entities from collections rather than maintaining independent editable copies in Query and DB. The [ENG-107 spike](tanstack-db-spike.md) recommends adopting it under the conditions listed there.
+- **TanStack DB:** reactive collections and optimistic transactions. Views read shared entities from collections rather than maintaining independent editable copies in Query and DB. The [ENG-107 spike](tanstack-db-spike.md) recommends adopting it under the conditions listed there. The home workspace uses it for [local data](workspace-data.md).
 - **React:** focus, transient editor state and menus. Persist drafts and preferences locally where needed.
 
 Scope server-side clients and collections per request. On the client, load only the relevant workspace data. Page through message history and distinguish a partially loaded collection from a complete result.

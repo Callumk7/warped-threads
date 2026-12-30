@@ -14,9 +14,10 @@ const {
   project,
   page: authSpec,
   task: expiryTask,
+  thread: reportThread,
 } = densityPreviewSample;
 const { ada, longName: alex, triage } = actors;
-const [report] = densityPreviewSample.messages;
+const [report, ...reportReplies] = densityPreviewSample.messages;
 
 const warningPage = pageSchema.parse({
   id: "expiry-warning",
@@ -147,6 +148,7 @@ const messages: Message[] = [
     "Yes. I've drafted the wording and the timing. It should not take focus away from the composer.",
     [{ type: "page", id: warningPage.id }],
   ),
+  ...reportReplies,
 ];
 
 /** Page text as plain sections until an editor format is chosen. */
@@ -192,5 +194,6 @@ export const workspaceSample = {
   tasks: [expiryTask, warningTask, testTask] as Task[],
   pages: [authSpec, warningPage] as Page[],
   pageSections,
+  threads: [reportThread],
   messages,
 };

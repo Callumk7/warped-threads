@@ -11,7 +11,7 @@ vp install
 vp run dev
 ```
 
-Open <http://localhost:3000>. No database, credentials or environment file is required. The home route is a workspace with local sample data: switch channels, send messages, and open the tasks and pages that a conversation links to. Messages you send last until you refresh. In development, the TanStack Devtools button in the lower-left opens the Router and Query panels.
+Open <http://localhost:3000>. No database, credentials or environment file is required. The home route is a workspace with local sample data: switch channels, send messages, and open the tasks and pages that a conversation links to. Messages you send last until you refresh, which restores the sample. See [workspace data](docs/workspace-data.md) to read, change or reset records in code. In development, the TanStack Devtools button in the lower-left opens the Router and Query panels.
 
 Previews and spikes are kept at their own URLs, not linked from the workspace. The `/dev` routes return 404 in production.
 
