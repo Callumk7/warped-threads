@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PreviewRouteImport } from './routes/preview'
+import { Route as DevSharedViewsRouteRouteImport } from './routes/dev/shared-views/route'
 import { Route as DevWorkspaceRouteRouteImport } from './routes/dev/workspace/route'
 import { Route as DevEditorIndexRouteImport } from './routes/dev/editor/index'
 import { Route as DevWorkspaceIndexRouteImport } from './routes/dev/workspace/index'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const PreviewRoute = PreviewRouteImport.update({
   id: '/preview',
   path: '/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevSharedViewsRouteRoute = DevSharedViewsRouteRouteImport.update({
+  id: '/dev/shared-views',
+  path: '/dev/shared-views',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevWorkspaceRouteRoute = DevWorkspaceRouteRouteImport.update({
@@ -51,6 +57,7 @@ const DevWorkspaceKindResourceIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/preview': typeof PreviewRoute
+  '/dev/shared-views': typeof DevSharedViewsRouteRoute
   '/dev/workspace': typeof DevWorkspaceRouteRouteWithChildren
   '/dev/editor/': typeof DevEditorIndexRoute
   '/dev/workspace/': typeof DevWorkspaceIndexRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/preview': typeof PreviewRoute
+  '/dev/shared-views': typeof DevSharedViewsRouteRoute
   '/dev/editor': typeof DevEditorIndexRoute
   '/dev/workspace': typeof DevWorkspaceIndexRoute
   '/dev/workspace/$kind/$resourceId': typeof DevWorkspaceKindResourceIdRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/preview': typeof PreviewRoute
+  '/dev/shared-views': typeof DevSharedViewsRouteRoute
   '/dev/workspace': typeof DevWorkspaceRouteRouteWithChildren
   '/dev/editor/': typeof DevEditorIndexRoute
   '/dev/workspace/': typeof DevWorkspaceIndexRoute
@@ -77,6 +86,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/preview'
+    | '/dev/shared-views'
     | '/dev/workspace'
     | '/dev/editor/'
     | '/dev/workspace/'
@@ -85,6 +95,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/preview'
+    | '/dev/shared-views'
     | '/dev/editor'
     | '/dev/workspace'
     | '/dev/workspace/$kind/$resourceId'
@@ -92,6 +103,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/preview'
+    | '/dev/shared-views'
     | '/dev/workspace'
     | '/dev/editor/'
     | '/dev/workspace/'
@@ -101,6 +113,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   PreviewRoute: typeof PreviewRoute
+  DevSharedViewsRouteRoute: typeof DevSharedViewsRouteRoute
   DevWorkspaceRouteRoute: typeof DevWorkspaceRouteRouteWithChildren
   DevEditorIndexRoute: typeof DevEditorIndexRoute
 }
@@ -119,6 +132,13 @@ declare module '@tanstack/react-router' {
       path: '/preview'
       fullPath: '/preview'
       preLoaderRoute: typeof PreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/shared-views': {
+      id: '/dev/shared-views'
+      path: '/dev/shared-views'
+      fullPath: '/dev/shared-views'
+      preLoaderRoute: typeof DevSharedViewsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/workspace': {
@@ -168,6 +188,7 @@ const DevWorkspaceRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PreviewRoute: PreviewRoute,
+  DevSharedViewsRouteRoute: DevSharedViewsRouteRoute,
   DevWorkspaceRouteRoute: DevWorkspaceRouteRouteWithChildren,
   DevEditorIndexRoute: DevEditorIndexRoute,
 }
