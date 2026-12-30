@@ -49,6 +49,13 @@ flowchart LR
 
 Reuse the same timeline, composer and message actions across channels, thread panels and document comments. Avoid deeply nested reply trees initially. Decide what happens to an anchored thread when its source is deleted before implementing deletion.
 
+The schemas in `src/domain/` make these choices for the prototype:
+
+- Channels, threads, messages, projects, tasks, pages and blocks can be referenced. Actors are credited or assigned by ID instead.
+- Threads can be anchored to messages, tasks, pages and blocks. `anchor: null` marks a standalone thread.
+- A block reference holds only the block ID, so it stays valid when the block moves to another page.
+- Schemas validate one record at a time. Checking that referenced records exist belongs to `src/data/`.
+
 ### Pages and blocks
 
 Keep page hierarchy separate from editor content. Pages can live at workspace or project level. Give blocks stable IDs so moving a paragraph does not break comments or links. This does not require storing every block as a separate record.
