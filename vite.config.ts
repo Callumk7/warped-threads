@@ -18,13 +18,18 @@ const config = defineConfig({
     options: { typeAware: true, typeCheck: true },
   },
   resolve: { tsconfigPaths: true },
-  plugins: lazyPlugins(() => [
-    devtools(),
-    cloudflare({ viteEnvironment: { name: "ssr" } }),
-    tailwindcss(),
-    tanstackStart(),
-    viteReact(),
-  ]),
+  plugins: lazyPlugins(() =>
+    // Node tests don't start the Cloudflare SSR worker or devtools server.
+    process.env.VITEST
+      ? [viteReact()]
+      : [
+          devtools(),
+          cloudflare({ viteEnvironment: { name: "ssr" } }),
+          tailwindcss(),
+          tanstackStart(),
+          viteReact(),
+        ],
+  ),
 });
 
 export default config;
