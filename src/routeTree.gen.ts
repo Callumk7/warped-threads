@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PreviewRouteImport } from './routes/preview'
 import { Route as DevWorkspaceRouteRouteImport } from './routes/dev/workspace/route'
 import { Route as DevWorkspaceIndexRouteImport } from './routes/dev/workspace/index'
 import { Route as DevWorkspaceKindResourceIdRouteImport } from './routes/dev/workspace/$kind.$resourceId'
@@ -17,6 +18,11 @@ import { Route as DevWorkspaceKindResourceIdRouteImport } from './routes/dev/wor
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PreviewRoute = PreviewRouteImport.update({
+  id: '/preview',
+  path: '/preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevWorkspaceRouteRoute = DevWorkspaceRouteRouteImport.update({
@@ -38,18 +44,21 @@ const DevWorkspaceKindResourceIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/preview': typeof PreviewRoute
   '/dev/workspace': typeof DevWorkspaceRouteRouteWithChildren
   '/dev/workspace/': typeof DevWorkspaceIndexRoute
   '/dev/workspace/$kind/$resourceId': typeof DevWorkspaceKindResourceIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/preview': typeof PreviewRoute
   '/dev/workspace': typeof DevWorkspaceIndexRoute
   '/dev/workspace/$kind/$resourceId': typeof DevWorkspaceKindResourceIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/preview': typeof PreviewRoute
   '/dev/workspace': typeof DevWorkspaceRouteRouteWithChildren
   '/dev/workspace/': typeof DevWorkspaceIndexRoute
   '/dev/workspace/$kind/$resourceId': typeof DevWorkspaceKindResourceIdRoute
@@ -58,14 +67,16 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/preview'
     | '/dev/workspace'
     | '/dev/workspace/'
     | '/dev/workspace/$kind/$resourceId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dev/workspace' | '/dev/workspace/$kind/$resourceId'
+  to: '/' | '/preview' | '/dev/workspace' | '/dev/workspace/$kind/$resourceId'
   id:
     | '__root__'
     | '/'
+    | '/preview'
     | '/dev/workspace'
     | '/dev/workspace/'
     | '/dev/workspace/$kind/$resourceId'
@@ -73,6 +84,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PreviewRoute: typeof PreviewRoute
   DevWorkspaceRouteRoute: typeof DevWorkspaceRouteRouteWithChildren
 }
 
@@ -83,6 +95,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/preview': {
+      id: '/preview'
+      path: '/preview'
+      fullPath: '/preview'
+      preLoaderRoute: typeof PreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/workspace': {
@@ -124,6 +143,7 @@ const DevWorkspaceRouteRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PreviewRoute: PreviewRoute,
   DevWorkspaceRouteRoute: DevWorkspaceRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
