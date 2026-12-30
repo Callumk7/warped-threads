@@ -13,6 +13,8 @@ vp run dev
 
 Open <http://localhost:3000>. No database, credentials or environment file is required. The home route renders on the server; after hydration, the TanStack Devtools button in the lower-right opens the Router and Query panels.
 
+The isolated density preview is at <http://localhost:3000/preview>. It compares compact and spacious layouts of the same conversation and linked task. Notes on the trade-offs are on that page and in [docs/density-preview.md](docs/density-preview.md).
+
 See [frontend architecture](docs/frontend-architecture.md#frontend-boundaries) for module boundaries, import conventions and where to put tests.
 
 ## Checks and build
