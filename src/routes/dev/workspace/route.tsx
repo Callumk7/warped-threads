@@ -1,6 +1,5 @@
 import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { PrototypeShell } from "./-shell";
-import css from "./-workspace.css?url";
 
 export const Route = createFileRoute("/dev/workspace")({
   beforeLoad: () => {
@@ -8,7 +7,6 @@ export const Route = createFileRoute("/dev/workspace")({
   },
   head: () => ({
     meta: [{ title: "Workspace navigation prototype" }],
-    links: [{ rel: "stylesheet", href: css }],
   }),
   component: () => (
     <PrototypeShell>

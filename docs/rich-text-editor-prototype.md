@@ -67,7 +67,7 @@ Some of these are gaps in Tiptap's serializer that we could fix, such as mention
 
 ## Checks and gaps
 
-- `tests/editor-prototype.test.ts` covers reordering, reloading, splits, joins, type changes and most of the Markdown losses. The loss tests fail if a Tiptap upgrade changes the behavior. The merged-cell, row-header, headerless-table and quoted-label results come from a one-off script.
+- `src/routes/dev/editor/__tests__/editor.test.ts` covers reordering, reloading, splits, joins, type changes and most of the Markdown losses. The loss tests fail if a Tiptap upgrade changes the behavior. The merged-cell, row-header, headerless-table and quoted-label results come from a one-off script.
 - Typing, shortcuts, mentions, tables, clipboard, undo, refresh and the composer were checked in headless Chromium 158. Other browsers, touch, input methods for languages such as Japanese, and screen readers were not.
 - Dragging was **not** verified: the automated drag never started. UniqueID's source keeps IDs for a drag within one editor.
 - Typing `1. ` in an existing bullet item does not start a numbered list inside it. Mixed nesting works in the JSON.

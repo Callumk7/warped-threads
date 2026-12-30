@@ -9,13 +9,14 @@ type ListProps = {
 
 function MentionList({ items, selected, onSelect }: ListProps) {
   return (
-    <ul className="ep-popup" aria-label="Resources">
+    <ul className="border border-border bg-surface" aria-label="Resources">
       {items.length === 0 && <li>No matching resource</li>}
       {items.map((item, index) => (
         <li key={`${item.refType}:${item.id}`}>
           <button
             type="button"
-            data-selected={index === selected}
+            data-selected={index === selected || undefined}
+            className="w-full px-2 py-1 text-left data-selected:bg-surface-selected"
             // Keeps focus, and so the suggestion, in the editor.
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onSelect(item)}

@@ -1,21 +1,11 @@
-.ep {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 1rem;
-  background: white;
-  color: #222;
-  font:
-    0.9375rem / 1.5 system-ui,
-    sans-serif;
+/* Exception to Tailwind-only styling. Tiptap generates the elements inside `.ep-content`, so they
+   can't take utility classes. Everything else in this prototype uses utilities. */
+.ep-content > * + * {
+  margin-top: 0.5rem;
 }
 
-.ep section {
-  margin-top: 1.5rem;
-}
-
-.ep h1,
-.ep h2 {
-  margin: 0 0 0.5rem;
+.ep-content h1,
+.ep-content h2 {
   font-size: 1.25rem;
   font-weight: 650;
 }
@@ -23,45 +13,6 @@
 .ep-content h3 {
   font-size: 1.0625rem;
   font-weight: 650;
-}
-
-.ep-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-
-.ep-toolbar button {
-  border: 1px solid #888;
-  border-radius: 0.25rem;
-  padding: 0.2rem 0.5rem;
-  background: #fafafa;
-}
-
-.ep-toolbar button:disabled {
-  opacity: 0.5;
-}
-
-.ep-comment {
-  margin-bottom: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #aaa;
-  overflow-wrap: anywhere;
-}
-
-.ep-content {
-  min-height: 12rem;
-  padding: 0.75rem;
-  border: 1px solid #888;
-}
-
-.ep-composer {
-  min-height: 3rem;
-}
-
-.ep-content > * + * {
-  margin-top: 0.5rem;
 }
 
 .ep-content ul,
@@ -86,7 +37,7 @@
 
 .ep-content blockquote {
   padding-left: 0.75rem;
-  border-left: 3px solid #aaa;
+  border-left: 3px solid var(--color-border);
 }
 
 .ep-content table {
@@ -98,39 +49,13 @@
 .ep-content th,
 .ep-content td {
   padding: 0.25rem 0.5rem;
-  border: 1px solid #aaa;
+  border: 1px solid var(--color-border);
   text-align: left;
 }
 
-.ep-content pre,
-.ep details pre {
+.ep-content pre {
   overflow: auto;
   max-height: 20rem;
   padding: 0.5rem;
-  background: #f5f5f5;
-}
-
-.ep-mention {
-  padding: 0 0.2rem;
-  border-radius: 0.25rem;
-  background: #e3e3e3;
-}
-
-.ep-message {
-  white-space: pre-wrap;
-}
-
-.ep-popup {
-  border: 1px solid #888;
-  background: white;
-}
-
-.ep-popup button {
-  width: 100%;
-  padding: 0.25rem 0.5rem;
-  text-align: left;
-}
-
-.ep-popup [data-selected="true"] {
-  background: #e3e3e3;
+  background: var(--color-surface-muted);
 }

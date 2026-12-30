@@ -1,6 +1,6 @@
 # ENG-108 · Workspace navigation prototype
 
-This development-only spike uses four monochrome fixtures. It does not add app-level tabs, shared UI primitives, a real composer, task mutations, or a backend.
+This development-only spike uses four monochrome fixtures. It does not add app-level tabs, a real composer, task mutations, or a backend. Its sidebar and resizable panel are now shared components (`src/components/workspace-frame.tsx` and `split-view.tsx`), also used by the workspace at `/`.
 
 ## Try it
 
@@ -32,5 +32,5 @@ Unknown, malformed or conflicting panel parameters open no panel. Standalone pat
 ## Findings and gaps
 
 - Checked in headless Chromium: sidebar, drag and keyboard resize, the workflow and Back/Forward, standalone task, modifier-click to a new tab, direct links, refresh, explicit close, invalid panel selection, draft/focus/scroll restoration and the narrow stacked layout. Other browsers and assistive technology were not checked.
-- Scroll and focus are stored by resource and view region, not per history entry, and last only while the shell is mounted. Refresh does not restore the prior scroll offset, focus/caret, sidebar state or panel width. Narrow layouts stack the panel instead of offering horizontal resizing.
+- Scroll and focus are stored by resource and view region, not per history entry, and last only while the shell is mounted. Refresh does not restore the prior scroll offset, focus/caret, sidebar state or panel width. The original narrow layout stacked the panel under the channel. The shared layout now covers the channel with the panel below 1024px, and collapses the sidebar by default below 768px.
 - Drafts are plain text in tab-scoped `sessionStorage`, not sent or synced. An independent new tab has no draft; browsers can initially copy session storage when a new tab keeps its opener. Persistence degrades if storage is disabled. The spike does not test live updates or how changing content affects scroll anchoring.

@@ -15,9 +15,11 @@ function ResourceRoute() {
   const resource = getPrototypeResource(kind, resourceId);
   if (!resource) {
     return (
-      <main className="wp-view">
-        <h1>Unknown prototype resource</h1>
-        <Link {...resourceLink(channel)}>Return to #development</Link>
+      <main className="space-y-3 p-4">
+        <h1 className="text-xl/normal font-[650]">Unknown prototype resource</h1>
+        <Link {...resourceLink(channel)} className="underline">
+          Return to #development
+        </Link>
       </main>
     );
   }

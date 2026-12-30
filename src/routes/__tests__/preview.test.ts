@@ -1,6 +1,6 @@
 import { expect, it } from "vite-plus/test";
 
-import { getRouter } from "../src/router";
+import { getRouter } from "#/router";
 
 it("registers the isolated density preview route", () => {
   const router = getRouter();

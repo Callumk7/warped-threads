@@ -19,23 +19,23 @@ export const Route = createFileRoute("/preview")({
 
 function PreviewPage() {
   return (
-    <main className="preview-page">
-      <header className="preview-notes">
-        <p className="preview-kicker">
-          <Link to="/" className="preview-home-link">
+    <main className="mx-auto grid max-w-[92rem] gap-3 p-6">
+      <header className="grid gap-3">
+        <p className="text-ui-sm text-text-muted">
+          <Link to="/" className="text-text">
             Warped Threads
           </Link>
           {" · "}
           Isolated preview
         </p>
-        <h1>Compact and spacious density</h1>
+        <h1 className="text-[1.75rem]/[1.2] font-bold">Compact and spacious density</h1>
         <p>
           The same conversation and linked task, rendered twice with the shared primitives. This is
           not the workspace shell: layout, history and resource navigation stay with that work.
         </p>
       </header>
 
-      <div className="preview-compare">
+      <div className="grid items-start gap-5 min-[961px]:grid-cols-2">
         {densities.map((density) => (
           <DensitySample key={density} density={density} />
         ))}
@@ -71,21 +71,28 @@ function DensitySample({ density }: { density: Density }) {
 
   return (
     <section
-      className="density-sample"
+      className="grid min-w-0 content-start gap-stack border border-border p-row-x text-ui"
       data-density={density}
       aria-labelledby={`${density}-heading`}
     >
-      <header className="density-sample-header">
-        <p className="preview-kicker">{density === "compact" ? "Compact" : "Spacious"}</p>
-        <h2 id={`${density}-heading`}>#{selectedChannel?.name}</h2>
+      <header className="grid gap-stack">
+        <p className="text-ui-sm text-text-muted">
+          {density === "compact" ? "Compact" : "Spacious"}
+        </p>
+        <h2 id={`${density}-heading`} className="text-ui-lg font-bold wrap-anywhere">
+          #{selectedChannel?.name}
+        </h2>
         <p>
           Thread on the authentication report, with the investigation task linked from the
           conversation.
         </p>
       </header>
 
-      <div className="density-sample-layout">
-        <nav className="density-sample-nav" aria-label={`${density} channels`}>
+      <div className="grid gap-stack min-[961px]:grid-cols-[minmax(9rem,13rem)_minmax(0,1fr)]">
+        <nav
+          className="grid min-w-0 content-start gap-stack overflow-hidden border-border max-[960px]:border-b max-[960px]:pb-stack min-[961px]:border-r min-[961px]:pr-row-x"
+          aria-label={`${density} channels`}
+        >
           {sample.channels.map((channel) => (
             <NavRow
               key={channel.id}
@@ -97,8 +104,8 @@ function DensitySample({ density }: { density: Density }) {
           ))}
         </nav>
 
-        <div className="density-sample-thread">
-          <div className="density-sample-messages">
+        <div className="grid min-w-0 content-start gap-stack">
+          <div className="grid min-w-0 content-start gap-stack">
             {messages.map((message) => {
               const linkedTask = message.references.some(
                 (reference) => reference.type === "task" && reference.id === sample.task.id,
@@ -111,15 +118,16 @@ function DensitySample({ density }: { density: Density }) {
                   key={`${density}-${message.id}`}
                   message={message}
                   author={actorById(sample, message.authorId)}
-                  linkedTask={linkedTask}
                   selected={message.id === selectedMessageId}
-                  taskSelected={taskSelected}
                   onSelect={(selected) => {
                     setSelectedMessageId(selected.id);
                     setTaskSelected(false);
                   }}
-                  onSelectTask={selectTask}
-                />
+                >
+                  {linkedTask ? (
+                    <TaskLink task={linkedTask} selected={taskSelected} onSelect={selectTask} />
+                  ) : null}
+                </MessageRow>
               );
             })}
           </div>
@@ -140,8 +148,8 @@ function DensitySample({ density }: { density: Density }) {
             }}
           />
 
-          <aside className="density-sample-task" aria-label="Linked task">
-            <p className="preview-kicker">Linked task</p>
+          <aside className="grid gap-stack" aria-label="Linked task">
+            <p className="text-ui-sm text-text-muted">Linked task</p>
             <TaskLink task={sample.task} selected={taskSelected} onSelect={selectTask} />
             <p>
               Assigned to {sample.actors.triage.name}. Created from the channel report and linked to{" "}
@@ -156,9 +164,11 @@ function DensitySample({ density }: { density: Density }) {
 
 function DensityNotes() {
   return (
-    <section className="preview-notes" aria-labelledby="density-notes-heading">
-      <h2 id="density-notes-heading">Density trade-offs</h2>
-      <ul>
+    <section className="grid gap-3" aria-labelledby="density-notes-heading">
+      <h2 id="density-notes-heading" className="text-xl/[1.3] font-[650]">
+        Density trade-offs
+      </h2>
+      <ul className="list-disc pl-5">
         <li>
           Compact keeps more of the thread and channel list on screen, which helps when scanning
           several agent updates. The cost is tighter hit targets and earlier truncation of long
@@ -173,8 +183,8 @@ function DensityNotes() {
           pressed fill, and a 2px focus outline. Status stays in words, not colour.
         </li>
         <li>
-          No default density is chosen here. The primitives read spacing and type from the density
-          container so the workspace shell can pick a value later.
+          The primitives read spacing and type from the density container. The workspace uses
+          spacious for now; this comparison does not settle a final default.
         </li>
       </ul>
     </section>

@@ -13,6 +13,6 @@ Surfaces, text, borders, spacing and type are greyscale only. Interaction states
 - **Compact** shows more of a thread at once and suits scanning agent updates. Hit targets shrink, and long channel or actor names truncate sooner.
 - **Spacious** wraps long names, gives message text a more readable line length, and makes focus easier to track. Fewer messages fit in the same viewport.
 - **Shared states.** Hover, selected, pressed and keyboard focus stay distinct in both densities. Task status is written in words.
-- **No default yet.** Density is a container setting (`data-density`) so the shell can choose later. There is no theme switcher and no component-library commitment.
+- **No final default yet.** Density is a container setting (`data-density`). The workspace at `/` uses spacious for the conversation and compact for the sidebar. There is no theme switcher and no component-library commitment.
 
-Contrast checks for the token pairs live in `src/components/contrast.test.ts`.
+Contrast checks for the token pairs live in `src/components/__tests__/contrast.test.ts`.

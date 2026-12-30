@@ -1,5 +1,5 @@
 import { expect, it } from "vite-plus/test";
-import { threadSchema } from "./thread";
+import { threadSchema } from "../thread";
 
 const thread = {
   id: "thread-1",

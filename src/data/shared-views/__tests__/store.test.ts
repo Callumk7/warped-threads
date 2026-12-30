@@ -3,7 +3,7 @@ import { createLiveQueryCollection, prepareLiveQueryValue } from "@tanstack/reac
 import type { InitialQueryBuilder, LiveQueryCollectionConfig } from "@tanstack/react-db";
 import { expect, it, onTestFinished } from "vite-plus/test";
 import { taskIdSchema } from "#/domain/ids";
-import { createFixtureBackend } from "./fixture-backend";
+import { createFixtureBackend } from "../fixture-backend";
 import {
   boardQuery,
   conversationPageSize,
@@ -11,9 +11,9 @@ import {
   createSharedViewsStore,
   loadSharedViews,
   taskQuery,
-} from "./store";
-import type { BackendOperation } from "./fixture-backend";
-import type { SharedViewsStore } from "./store";
+} from "../store";
+import type { BackendOperation } from "../fixture-backend";
+import type { SharedViewsStore } from "../store";
 
 const authFix = taskIdSchema.parse("auth-fix");
 const authTests = taskIdSchema.parse("auth-tests");

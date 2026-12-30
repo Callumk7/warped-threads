@@ -1,5 +1,5 @@
 import { expect, it } from "vite-plus/test";
-import { getRouter } from "./router";
+import { getRouter } from "../router";
 
 it("isolates Query caches between router instances", () => {
   const first = getRouter();

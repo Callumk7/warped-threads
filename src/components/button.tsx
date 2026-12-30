@@ -6,20 +6,23 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode;
 };
 
+const variants = {
+  primary: "bg-text text-text-inverse enabled:hover:bg-primary-hover",
+  secondary: "bg-surface text-text enabled:hover:bg-surface-hover",
+};
+
 export function Button({
   variant = "secondary",
   selected = false,
-  className,
+  className = "",
   children,
   type = "button",
   ...props
 }: ButtonProps) {
-  const classes = ["ui-button", `ui-button-${variant}`, className].filter(Boolean).join(" ");
-
   return (
     <button
       type={type}
-      className={classes}
+      className={`inline-flex min-h-control cursor-pointer items-center justify-center border border-border-strong px-row-x enabled:active:bg-surface-pressed enabled:active:text-text disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-muted disabled:text-text-muted data-selected:bg-surface-selected data-selected:text-text data-selected:inset-ring data-selected:inset-ring-border-strong ${variants[variant]} ${className}`}
       data-selected={selected ? "true" : undefined}
       {...props}
     >

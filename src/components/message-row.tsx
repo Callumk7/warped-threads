@@ -1,56 +1,68 @@
+import { Children } from "react";
+import type { ReactNode } from "react";
+
 import type { Actor } from "#/domain/actor";
 import type { Message } from "#/domain/message";
-import type { Task } from "#/domain/task";
 
 import { Avatar } from "./avatar";
-import { TaskLink } from "./task-link";
 
+const mainClass =
+  "grid w-full grid-cols-[auto_minmax(0,1fr)] gap-stack px-row-x py-row-y text-left";
+
+/** Children are the message's linked resources. Without `onSelect`, the row isn't a control. */
 export function MessageRow({
   message,
   author,
-  linkedTask,
   selected = false,
-  taskSelected = false,
   onSelect,
-  onSelectTask,
+  children,
 }: {
   message: Message;
   author: Actor;
-  linkedTask?: Task;
   selected?: boolean;
-  taskSelected?: boolean;
   onSelect?: (message: Message) => void;
-  onSelectTask?: (task: Task) => void;
+  children?: ReactNode;
 }) {
+  const content = (
+    <>
+      <Avatar actor={author} />
+      <span className="grid gap-[0.15rem]">
+        <span className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-x-2 gap-y-[0.15rem]">
+          <span className="truncate font-[650] spacious:whitespace-normal" title={author.name}>
+            {author.name}
+          </span>
+          <span className="text-ui-sm text-text-muted">
+            {author.kind === "agent" ? "Agent" : "Human"}
+          </span>
+          <time className="text-ui-sm text-text-muted" dateTime={message.createdAt}>
+            {formatTimestamp(message.createdAt)}
+          </time>
+        </span>
+        <span className="wrap-anywhere whitespace-pre-wrap">{message.text}</span>
+      </span>
+    </>
+  );
+
   return (
     <article
-      className="message-row"
-      data-selected={selected ? "true" : undefined}
+      className="grid gap-stack border-b border-border py-row-y text-ui aria-[current=true]:bg-surface-selected"
       aria-current={selected ? "true" : undefined}
     >
-      <button
-        type="button"
-        className="message-row-main"
-        onClick={() => onSelect?.(message)}
-        aria-pressed={selected}
-      >
-        <Avatar actor={author} />
-        <span className="message-row-body">
-          <span className="message-row-meta">
-            <span className="message-row-author" title={author.name}>
-              {author.name}
-            </span>
-            <span className="message-row-kind">{author.kind === "agent" ? "Agent" : "Human"}</span>
-            <time className="message-row-time" dateTime={message.createdAt}>
-              {formatTimestamp(message.createdAt)}
-            </time>
-          </span>
-          <span className="message-row-text">{message.text}</span>
-        </span>
-      </button>
-      {linkedTask ? (
-        <div className="message-row-link">
-          <TaskLink task={linkedTask} selected={taskSelected} onSelect={onSelectTask} />
+      {onSelect ? (
+        <button
+          type="button"
+          className={`${mainClass} cursor-pointer hover:bg-surface-hover active:bg-surface-pressed`}
+          onClick={() => onSelect(message)}
+          aria-pressed={selected}
+        >
+          {content}
+        </button>
+      ) : (
+        <div className={mainClass}>{content}</div>
+      )}
+      {Children.count(children) > 0 ? (
+        <div className="grid gap-stack pr-row-x pb-row-y pl-[calc(var(--avatar-size)+var(--space-stack)+var(--space-row-x))]">
+          {children}
         </div>
       ) : null}
     </article>

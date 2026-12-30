@@ -1,6 +1,7 @@
 import type { JSONContent } from "@tiptap/core";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import { useState } from "react";
+import { Button } from "#/components/button";
 import { blockRefSchema } from "#/domain/resource-ref";
 import { blockIdAt, findBlock, moveBlock, savedPageSchema } from "./-blocks";
 import type { SavedPage } from "./-blocks";
@@ -10,6 +11,11 @@ import { mentionPopup } from "./-mention-popup";
 
 const storageKey = "eng-103:page";
 
+const headingClass = "mb-2 text-xl/normal font-[650]";
+const preClass = "max-h-80 overflow-auto bg-surface-muted p-2";
+// `ep-content` styles what Tiptap generates inside. See `-editor.css`.
+const contentClass = "ep-content border border-border p-3";
+
 function loadPage(): SavedPage | null {
   const saved = localStorage.getItem(storageKey);
   return saved ? savedPageSchema.parse(JSON.parse(saved)) : null;
@@ -17,8 +23,8 @@ function loadPage(): SavedPage | null {
 
 export function EditorPrototype() {
   return (
-    <main className="ep">
-      <h1>Rich text editor · ENG-103 prototype</h1>
+    <main className="mx-auto max-w-3xl space-y-6 p-4 text-[0.9375rem]/normal">
+      <h1 className={headingClass}>Rich text editor · ENG-103 prototype</h1>
       <PageEditor />
       <Composer />
     </main>
@@ -32,7 +38,7 @@ function PageEditor() {
   const editor = useEditor({
     extensions,
     content: saved?.doc ?? samplePage,
-    editorProps: { attributes: { "aria-label": "Page", class: "ep-content" } },
+    editorProps: { attributes: { "aria-label": "Page", class: `${contentClass} min-h-48` } },
   });
   const view = useEditorState({
     editor,
@@ -59,9 +65,11 @@ function PageEditor() {
 
   return (
     <section aria-labelledby="ep-page">
-      <h2 id="ep-page">Page</h2>
-      <div className="ep-toolbar">
-        <button
+      <h2 id="ep-page" className={headingClass}>
+        Page
+      </h2>
+      <div className="mb-3 flex flex-wrap gap-2 text-ui">
+        <Button
           disabled={!view.blockId}
           onClick={() =>
             setComment({
@@ -71,32 +79,35 @@ function PageEditor() {
           }
         >
           Comment on block
-        </button>
-        <button
+        </Button>
+        <Button
           disabled={!view.canMoveUp}
           onClick={() => editor.chain().focus().command(moveBlock(-1)).run()}
         >
           Move up
-        </button>
-        <button
+        </Button>
+        <Button
           disabled={!view.canMoveDown}
           onClick={() => editor.chain().focus().command(moveBlock(1)).run()}
         >
           Move down
-        </button>
-        <button onClick={() => editor.chain().focus().insertTable().run()}>Insert table</button>
-        <button onClick={save}>Save JSON</button>
-        <button
+        </Button>
+        <Button onClick={() => editor.chain().focus().insertTable().run()}>Insert table</Button>
+        <Button onClick={save}>Save JSON</Button>
+        <Button
           onClick={() => editor.commands.setContent(view.markdown, { contentType: "markdown" })}
         >
           Replace with own Markdown
-        </button>
-        <button onClick={reset}>Reset</button>
+        </Button>
+        <Button onClick={reset}>Reset</Button>
       </div>
       {comment && (
         <>
           <style>{`.ep-content [data-blockid="${CSS.escape(comment.anchor.id)}"] { background: #ffeeba }`}</style>
-          <aside aria-label="Sample comment" className="ep-comment">
+          <aside
+            aria-label="Sample comment"
+            className="mb-3 border border-border px-3 py-2 wrap-anywhere"
+          >
             <p>{comment.text}</p>
             <p>
               {view.target
@@ -110,11 +121,15 @@ function PageEditor() {
       <EditorContent editor={editor} />
       <details>
         <summary>Markdown now</summary>
-        <pre data-testid="markdown">{view.markdown}</pre>
+        <pre data-testid="markdown" className={preClass}>
+          {view.markdown}
+        </pre>
       </details>
       <details>
         <summary>Saved JSON</summary>
-        <pre data-testid="saved">{saved ? JSON.stringify(saved, null, 2) : "Nothing saved"}</pre>
+        <pre data-testid="saved" className={preClass}>
+          {saved ? JSON.stringify(saved, null, 2) : "Nothing saved"}
+        </pre>
       </details>
     </section>
   );
@@ -130,23 +145,25 @@ function Composer() {
   const editor = useEditor({
     extensions,
     editorProps: {
-      attributes: { "aria-label": "Message", class: "ep-content ep-composer" },
+      attributes: { "aria-label": "Message", class: `${contentClass} min-h-12` },
     },
   });
 
   return (
     <section aria-labelledby="ep-composer">
-      <h2 id="ep-composer">Message composer</h2>
+      <h2 id="ep-composer" className={headingClass}>
+        Message composer
+      </h2>
       <p>
         Enter sends. Shift+Enter adds a line. In a list or code block, use Ctrl/Cmd+Enter to send.
       </p>
       <ol aria-label="Sent messages">
         {messages.map(({ content, text }, index) => (
           <li key={index}>
-            <p className="ep-message">{text}</p>
+            <p className="whitespace-pre-wrap">{text}</p>
             <details>
               <summary>JSON</summary>
-              <pre>{JSON.stringify(content, null, 2)}</pre>
+              <pre className={preClass}>{JSON.stringify(content, null, 2)}</pre>
             </details>
           </li>
         ))}

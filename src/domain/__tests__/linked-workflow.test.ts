@@ -1,12 +1,12 @@
 import { expect, it } from "vite-plus/test";
-import { actorSchema } from "./actor";
-import { channelSchema } from "./channel";
-import { messageSchema } from "./message";
-import { blockSchema, pageSchema } from "./page";
-import { projectSchema } from "./project";
-import { taskSchema } from "./task";
-import { threadSchema } from "./thread";
-import { workspaceSchema } from "./workspace";
+import { actorSchema } from "../actor";
+import { channelSchema } from "../channel";
+import { messageSchema } from "../message";
+import { blockSchema, pageSchema } from "../page";
+import { projectSchema } from "../project";
+import { taskSchema } from "../task";
+import { threadSchema } from "../thread";
+import { workspaceSchema } from "../workspace";
 
 // The workflow in docs/frontend-architecture.md: a report in a channel leads to a discussion, a
 // task and a section of a page.
