@@ -51,7 +51,7 @@ Services take a `Database` (a type-only import from `connection.server.ts`) and 
 
 - **Driver:** `drizzle-orm/node-postgres` with `pg`, in both Node tooling and the Worker. The Worker needs the `nodejs_compat` flag, which `cloudflare.config.ts` sets.
 - **Lifetime:** each `withDatabase` call opens one connection and closes it when the callback finishes or throws. A Worker can't reuse a socket that another request opened, so don't keep a client or pool in a module variable. Do all the work of a request in one call, and use `db.transaction` for writes that belong together.
-- **Errors:** TanStack Start sends the message of an uncaught error to the browser. Messages from the adapter leave out credentials, SQL and query parameters. The original error is in `cause`, and nothing logs it for you. Messages do name the database host, so handle errors in server functions that real users can reach.
+- **Errors:** TanStack Start sends the message of an uncaught error to the browser. Messages from the adapter leave out credentials, SQL and query values. A failed query gives the browser only PostgreSQL's error code, and its message goes to the server log. The original error is in `cause`. Messages do name the database host, so handle errors in server functions that real users can reach.
 - **Browser bundles:** Start refuses to build if browser code imports a `*.server.ts` file.
 
 `cloudflare.config.ts` declares `DATABASE_URL` as a Worker secret, and the dev server fills it from `.env` or your shell. Restart the dev server after changing `.env`: its automatic restart can move to another port.

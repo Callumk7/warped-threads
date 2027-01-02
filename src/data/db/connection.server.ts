@@ -10,7 +10,7 @@ export type Database = NodePgDatabase;
  * Opens one connection, passes it to `run` and closes it, whether `run` succeeds or throws.
  *
  * TanStack Start sends the message of an uncaught error to the browser. Messages from here
- * therefore never hold credentials, SQL or query parameters. `cause` keeps the original error.
+ * therefore never hold credentials, SQL or query values. `cause` keeps the original error.
  */
 export async function withConnection<T>(
   connectionString: string,
@@ -34,9 +34,14 @@ export async function withConnection<T>(
     });
     return await run(drizzle(client));
   } catch (error) {
-    // Drizzle puts the SQL and its parameters in the message.
+    // Drizzle's message holds the SQL and its parameters, and PostgreSQL's can quote a value, as in
+    // `invalid input syntax for type uuid: "…"`. Only the code is safe to send to the browser.
     if (error instanceof DrizzleQueryError) {
-      throw new Error(`Database query failed: ${describeError(error.cause)}.`, { cause: error });
+      const { code } = error.cause as { code?: string };
+      console.error(`Database query failed: ${describeError(error.cause)}`);
+      throw new Error(`Database query failed (${code ?? "no error code"}). See the server log.`, {
+        cause: error,
+      });
     }
     throw error;
   } finally {
