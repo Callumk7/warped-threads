@@ -27,6 +27,7 @@ const { data: task } = useLiveQuery({ query: taskQuery(id) }); // undefined if t
 | --------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `actorsQuery`, `channelsQuery`, `projectsQuery`, `tasksQuery`, `pagesQuery` | `messageQuery`, `threadQuery`, `projectQuery`, `taskQuery` |
 | `messagesQuery({ type: "channel", id })`, or `"thread"`, oldest first       |                                                            |
+| `threadsQuery`, and `replyCountsQuery` for the number of replies in each    |                                                            |
 
 DB sorts by ID unless told otherwise. Records in sidebar lists therefore have a `position`, which only exists in this store. New tasks go last.
 
@@ -44,7 +45,7 @@ Write only through the store. Each command validates its input with the domain s
 
 A task stores the reference to its source, so the two are created in one write. The source does not get a link back: backlinks are derived.
 
-Only `postMessage` has a control in the workspace so far.
+Channel reply links use `?channel=<channelId>&replyTo=<messageId>`. The panel resolves the original in the selected channel only. Opening it does not create a thread. The first reply calls `startThread`; subsequent replies call `postMessage` on the same discussion. The channel uses `threadsQuery` and `replyCountsQuery` to show live counts without loading every reply body. Drafts are keyed by the original message, separately from channel drafts.
 
 ## Reset
 

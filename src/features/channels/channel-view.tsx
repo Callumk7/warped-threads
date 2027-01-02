@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { ReactNode, Ref } from "react";
 
 import { Composer } from "#/components/composer";
@@ -14,6 +14,8 @@ export function ChannelView({
   actors,
   headingRef,
   renderReference,
+  renderReplyLink,
+  panelOpen,
   defaultDraft,
   onDraftChange,
   onSend,
@@ -23,11 +25,32 @@ export function ChannelView({
   actors: Actor[];
   headingRef?: Ref<HTMLHeadingElement>;
   renderReference: (reference: ResourceRef) => ReactNode;
+  renderReplyLink: (message: Message, onOpen: () => void) => ReactNode;
+  panelOpen: boolean;
   defaultDraft?: string;
   onDraftChange?: (draft: string) => void;
   onSend: (text: string) => void;
 }) {
   const timeline = useRef<HTMLDivElement>(null);
+  // The split panel reflows messages. Browser scroll anchoring alone doesn't always
+  // undo the offset when the channel widens again (especially in a reversed column).
+  const savedScroll = useRef<number | null>(null);
+  function rememberScroll() {
+    if (!panelOpen && timeline.current) savedScroll.current = timeline.current.scrollTop;
+  }
+  // Once the user moves the channel themselves, closing the panel leaves it where they put it.
+  // Scroll events can't tell that apart from the reflow, so this listens for the input instead.
+  function forgetScroll() {
+    savedScroll.current = null;
+  }
+
+  useLayoutEffect(() => {
+    if (!panelOpen && timeline.current && savedScroll.current !== null) {
+      timeline.current.scrollTop = savedScroll.current;
+      savedScroll.current = null;
+    }
+  }, [panelOpen]);
+
   const headingId = `channel-${channel.id}`;
 
   return (
@@ -46,6 +69,16 @@ export function ChannelView({
         role="log"
         aria-label={`Messages in #${channel.name}`}
         tabIndex={0}
+        onWheel={forgetScroll}
+        onTouchMove={forgetScroll}
+        onPointerDown={(event) => {
+          // The scrollbar belongs to the timeline itself; messages and links are inside it.
+          if (event.target === event.currentTarget) forgetScroll();
+        }}
+        onKeyDown={(event) => {
+          // Enter only follows links. Other keys can scroll, including Tab by moving focus.
+          if (event.key !== "Enter") forgetScroll();
+        }}
         className="flex min-h-0 flex-1 flex-col-reverse overflow-auto focus-visible:-outline-offset-2"
       >
         <ol className="mx-auto mb-auto w-full max-w-4xl">
@@ -55,6 +88,7 @@ export function ChannelView({
               <li key={message.id}>
                 <MessageRow message={message} author={author}>
                   {message.references.map(renderReference)}
+                  {renderReplyLink(message, rememberScroll)}
                 </MessageRow>
               </li>
             ) : null;
@@ -69,6 +103,7 @@ export function ChannelView({
             onDraftChange={onDraftChange}
             onSend={(text) => {
               onSend(text);
+              forgetScroll();
               // Zero is the bottom of a reversed column. The browser then keeps it there.
               if (timeline.current) timeline.current.scrollTop = 0;
             }}

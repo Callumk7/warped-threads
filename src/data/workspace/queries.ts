@@ -1,4 +1,4 @@
-import { eq } from "@tanstack/react-db";
+import { count, eq } from "@tanstack/react-db";
 import type { InitialQueryBuilder } from "@tanstack/react-db";
 
 import type { MessageId, ProjectId, TaskId, ThreadId } from "#/domain/ids";
@@ -44,6 +44,15 @@ export const messageQuery = (id: MessageId) => (q: InitialQueryBuilder) =>
     .from({ message: messagesCollection })
     .where(({ message }) => eq(message.id, id))
     .findOne();
+
+export const threadsQuery = (q: InitialQueryBuilder) => q.from({ thread: threadsCollection });
+
+export const replyCountsQuery = (q: InitialQueryBuilder) =>
+  q
+    .from({ reply: messagesCollection })
+    .where(({ reply }) => eq(reply.container.type, "thread"))
+    .groupBy(({ reply }) => reply.container.id)
+    .select(({ reply }) => ({ threadId: reply.container.id, total: count(reply.id) }));
 
 export const threadQuery = (id: ThreadId) => (q: InitialQueryBuilder) =>
   q

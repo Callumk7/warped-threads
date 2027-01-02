@@ -1,4 +1,10 @@
-export type HomeSearch = { channel?: string; task?: string; page?: string };
+export type HomeSearch = {
+  channel?: string;
+  project?: string;
+  replyTo?: string;
+  task?: string;
+  page?: string;
+};
 
 const text = (value: unknown) => (typeof value === "string" ? value : undefined);
 
@@ -9,9 +15,12 @@ const text = (value: unknown) => (typeof value === "string" ? value : undefined)
 export function validateHomeSearch(search: Record<string, unknown>): HomeSearch {
   // The router merges this with the raw search, so clear invalid fields explicitly. One panel
   // can't show two resources, so a link to both opens neither.
-  const ambiguous = search.task !== undefined && search.page !== undefined;
+  const ambiguous =
+    [search.task, search.page, search.replyTo].filter((id) => id !== undefined).length > 1;
   return {
     channel: text(search.channel),
+    project: text(search.project),
+    replyTo: ambiguous ? undefined : text(search.replyTo),
     task: ambiguous ? undefined : text(search.task),
     page: ambiguous ? undefined : text(search.page),
   };

@@ -15,16 +15,23 @@ import {
   messagesQuery,
   pagesQuery,
   projectQuery,
+  projectsQuery,
+  replyCountsQuery,
   tasksQuery,
+  threadsQuery,
 } from "#/data/workspace/queries";
 import type { WorkspaceStore } from "#/data/workspace/store";
 import type { Actor } from "#/domain/actor";
 import type { Channel } from "#/domain/channel";
+import type { Message } from "#/domain/message";
+import type { Thread } from "#/domain/thread";
 import type { Page } from "#/domain/page";
 import type { ResourceRef } from "#/domain/resource-ref";
 import type { Task } from "#/domain/task";
 import { ChannelView } from "#/features/channels/channel-view";
+import { ThreadView } from "#/features/channels/thread-view";
 import { PageDetail } from "#/features/pages/page-detail";
+import { ProjectBoard } from "#/features/projects/project-board";
 import { TaskDetail } from "#/features/tasks/task-detail";
 
 import type { HomeSearch } from "./home-search";
@@ -44,12 +51,29 @@ export function Home({ search }: { search: HomeSearch }) {
 function HomeWorkspace({ store, search }: { store: WorkspaceStore; search: HomeSearch }) {
   const { data: actors } = useLiveQuery({ query: actorsQuery });
   const { data: channels } = useLiveQuery({ query: channelsQuery });
+  const { data: projects } = useLiveQuery({ query: projectsQuery });
   const { data: tasks } = useLiveQuery({ query: tasksQuery });
   const { data: pages } = useLiveQuery({ query: pagesQuery });
 
   const channel = channels.find(({ id }) => id === search.channel) ?? channels[0];
+  const project = projects.find(({ id }) => id === search.project);
+  const primarySearch = project ? { project: project.id } : { channel: channel.id };
   const container = { type: "channel", id: channel.id } as const;
-  const { data: messages } = useLiveQuery({ query: messagesQuery(container) });
+  const { data: messages } = useLiveQuery({
+    query: (q) => (project ? undefined : messagesQuery(container)(q)),
+  });
+  const { data: threads } = useLiveQuery({ query: threadsQuery });
+  const { data: counts } = useLiveQuery({ query: replyCountsQuery });
+  const replyCounts = new Map(counts.map(({ threadId, total }) => [threadId, total]));
+  // The domain allows multiple discussions per anchor. Channel replies use the first one.
+  const discussions = new Map<Message["id"], Thread>();
+  for (const thread of threads) {
+    const { anchor } = thread;
+    if (anchor?.type === "message" && !discussions.has(anchor.id))
+      discussions.set(anchor.id, thread);
+  }
+  const original = messages?.find(({ id }) => id === search.replyTo);
+  const discussion = original && discussions.get(original.id);
   const detail = findDetail(search);
 
   function findDetail({ task: taskId, page: pageId }: HomeSearch): Detail | undefined {
@@ -61,27 +85,48 @@ function HomeWorkspace({ store, search }: { store: WorkspaceStore; search: HomeS
 
   // Kept outside the composer, which remounts for each channel. Not rendered, so not state.
   const drafts = useRef(new Map<Channel["id"], string>());
+  const replyDrafts = useRef(new Map<Message["id"], string>());
   const heading = useRef<HTMLHeadingElement>(null);
   const lastFocused = useRef<HTMLElement>(null);
 
-  // Closing a panel removes the focused element. Go back to what opened it, or to the channel
+  // Closing a panel removes the focused element. Go back to what opened it, or to the primary
   // heading if that is gone, hidden or was never focused.
-  const detailId = detail?.record.id;
+  const detailId = detail?.record.id ?? original?.id;
   const previousDetailId = useRef(detailId);
   useEffect(() => {
     const closed = previousDetailId.current && !detailId;
     previousDetailId.current = detailId;
     if (!closed || (document.activeElement && document.activeElement !== document.body)) return;
-    lastFocused.current?.focus();
+    lastFocused.current?.focus({ preventScroll: true });
     if (document.activeElement !== lastFocused.current) heading.current?.focus();
   }, [detailId]);
 
   function detailLink(type: Detail["type"], id: string) {
     return linkOptions({
       to: "/",
-      search: { channel: channel.id, [type]: id },
+      search: { ...primarySearch, [type]: id },
       resetScroll: false,
     });
+  }
+
+  function renderReplyLink(message: Message, rememberScroll: () => void) {
+    const thread = discussions.get(message.id);
+    const count = thread && replyCounts.get(thread.id);
+    return (
+      <Link
+        to="/"
+        search={{ channel: channel.id, replyTo: message.id }}
+        onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          lastFocused.current = event.currentTarget;
+          rememberScroll();
+        }}
+        resetScroll={false}
+        className="w-fit text-ui-sm font-[650] underline"
+      >
+        {count ? `${count} ${count === 1 ? "reply" : "replies"}` : "Reply"}
+      </Link>
+    );
   }
 
   function renderReference(reference: ResourceRef) {
@@ -121,7 +166,18 @@ function HomeWorkspace({ store, search }: { store: WorkspaceStore; search: HomeS
                   to="/"
                   search={{ channel: id }}
                   label={`#${name}`}
-                  selected={id === channel.id}
+                  selected={!project && id === channel.id}
+                />
+              ))}
+            </NavSection>
+            <NavSection title="Projects">
+              {projects.map(({ id, name }) => (
+                <NavLink
+                  key={id}
+                  to="/"
+                  search={{ project: id }}
+                  label={name}
+                  selected={id === project?.id}
                 />
               ))}
             </NavSection>
@@ -151,43 +207,85 @@ function HomeWorkspace({ store, search }: { store: WorkspaceStore; search: HomeS
       >
         <SplitView
           primary={
-            <ChannelView
-              key={channel.id}
-              channel={channel}
-              messages={messages}
-              actors={actors}
-              headingRef={heading}
-              renderReference={renderReference}
-              defaultDraft={drafts.current.get(channel.id)}
-              onDraftChange={(draft) => drafts.current.set(channel.id, draft)}
-              onSend={(text) => store.postMessage(container, text)}
-            />
-          }
-          panel={
-            detail && (
-              <DetailPanel
-                key={detail.record.id}
-                kind={detail.type === "task" ? "Task" : "Page"}
-                title={detail.record.title}
-                channel={channel}
-              >
-                {detail.type === "task" ? (
-                  <TaskPanel
-                    task={detail.record}
-                    actors={actors}
-                    channels={channels}
-                    renderReference={renderReference}
-                  />
-                ) : (
-                  <PageDetail
-                    sections={store.pageSections.get(detail.record.id) ?? []}
-                    linkedTasks={tasks.filter(({ references }) =>
-                      references.some(({ type, id }) => type === "page" && id === detail.record.id),
-                    )}
-                    renderReference={renderReference}
+            project ? (
+              <ProjectBoard
+                project={project}
+                tasks={tasks}
+                headingRef={heading}
+                renderTask={(task) => (
+                  <ResourceLink
+                    {...detailLink("task", task.id)}
+                    kicker="Task"
+                    label={task.title}
+                    selected={task.id === detailId}
                   />
                 )}
+              />
+            ) : (
+              <ChannelView
+                key={channel.id}
+                channel={channel}
+                messages={messages ?? []}
+                actors={actors}
+                headingRef={heading}
+                renderReference={renderReference}
+                renderReplyLink={renderReplyLink}
+                panelOpen={!!detailId}
+                defaultDraft={drafts.current.get(channel.id)}
+                onDraftChange={(draft) => drafts.current.set(channel.id, draft)}
+                onSend={(text) => store.postMessage(container, text)}
+              />
+            )
+          }
+          panel={
+            original ? (
+              <DetailPanel
+                key={original.id}
+                kind="Thread"
+                title={discussion?.title ?? `Replies in #${channel.name}`}
+                primarySearch={primarySearch}
+              >
+                <ThreadView
+                  original={original}
+                  thread={discussion}
+                  actors={actors}
+                  renderReference={renderReference}
+                  defaultDraft={replyDrafts.current.get(original.id)}
+                  onDraftChange={(draft) => replyDrafts.current.set(original.id, draft)}
+                  onSend={(text) => {
+                    if (discussion) store.postMessage({ type: "thread", id: discussion.id }, text);
+                    else store.startThread({ type: "message", id: original.id }, text);
+                  }}
+                />
               </DetailPanel>
+            ) : (
+              detail && (
+                <DetailPanel
+                  key={detail.record.id}
+                  kind={detail.type === "task" ? "Task" : "Page"}
+                  title={detail.record.title}
+                  primarySearch={primarySearch}
+                >
+                  {detail.type === "task" ? (
+                    <TaskPanel
+                      task={detail.record}
+                      actors={actors}
+                      channels={channels}
+                      renderReference={renderReference}
+                    />
+                  ) : (
+                    <PageDetail
+                      sections={store.pageSections.get(detail.record.id) ?? []}
+                      linkedTasks={tasks.filter(({ references }) =>
+                        references.some(
+                          ({ type, id }) => type === "page" && id === detail.record.id,
+                        ),
+                      )}
+                      renderReference={renderReference}
+                    />
+                  )}
+                </DetailPanel>
+              )
             )
           }
         />
@@ -240,12 +338,12 @@ function NavSection({ title, children }: { title: string; children: ReactNode })
 function DetailPanel({
   kind,
   title,
-  channel,
+  primarySearch,
   children,
 }: {
   kind: string;
   title: string;
-  channel: Channel;
+  primarySearch: Pick<HomeSearch, "channel" | "project">;
   children: ReactNode;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -258,7 +356,7 @@ function DetailPanel({
         {/* Replaces the entry, so Back doesn't reopen what was just closed. */}
         <Link
           to="/"
-          search={{ channel: channel.id }}
+          search={primarySearch}
           replace
           resetScroll={false}
           aria-label={`Close ${kind.toLowerCase()}`}

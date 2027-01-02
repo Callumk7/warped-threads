@@ -6,7 +6,9 @@ import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 
+import { workspaceSample } from "#/data/workspace-sample";
 import { channelIdSchema, projectIdSchema, taskIdSchema } from "#/domain/ids";
+import { ProjectBoard } from "#/features/projects/project-board";
 import { getRouter } from "#/router";
 
 import { workspaceStoreFor } from "#/features/home/workspace-store";
@@ -60,8 +62,8 @@ async function click(element: HTMLElement) {
   });
 }
 
-async function type(text: string) {
-  const input = find<HTMLTextAreaElement>("textarea");
+async function type(text: string, selector = "textarea") {
+  const input = find<HTMLTextAreaElement>(selector);
   await act(async () => {
     // Skips the setter React puts on the element, which would hide the change from it.
     Reflect.set(HTMLTextAreaElement.prototype, "value", text, input);
@@ -114,24 +116,180 @@ it("returns focus to the channel when the sidebar link that opened a panel is hi
   expect(document.activeElement).toBe(find("main h1"));
 });
 
-it("sends a message to the open channel only", async () => {
-  await open("/?channel=design");
-  await type("Looks good to me");
-  await click(find("button", "Send"));
-  expect(find("[role=log] li:last-child").textContent).toContain("Looks good to me");
-  expect(draft()).toBe("");
+const timeline = () =>
+  [...document.querySelectorAll("[role=log] li")].map((row) => row.textContent);
 
-  await click(find("nav a", "#development"));
-  expect(find("[role=log]").textContent).not.toContain("Looks good to me");
+it("shows only the selected channel's messages, oldest first, with author names and kinds", async () => {
+  await open("/");
+  for (const channel of ["development", "design"]) {
+    await click(find("nav a", `#${channel}`));
+    const messages = workspaceSample.messages
+      .filter(({ container }) => container.type === "channel" && container.id === channel)
+      .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+    const rows = timeline();
+    expect(rows).toHaveLength(messages.length);
+    messages.forEach((message, index) => {
+      const author = workspaceSample.actors.find(({ id }) => id === message.authorId)!;
+      expect(rows[index]).toContain(author.name);
+      expect(rows[index]).toContain(author.kind === "agent" ? "Agent" : "Human");
+      expect(rows[index]).toContain(message.text);
+    });
+  }
 });
 
-it("keeps an unsent draft with its channel", async () => {
+it("retains one plain-text send and keeps drafts separate when switching channels", async () => {
   await open("/");
   await type("Not finished");
   await click(find("nav a", "#design"));
   expect(draft()).toBe("");
+  const before = timeline();
+  const text = "Looks <strong>good</strong> to me";
+  await type(text);
+  await click(find("button", "Send"));
+  const sent = timeline();
+  expect(sent).toEqual([...before, expect.stringContaining(text)]);
+  expect(sent.at(-1)).toContain(workspaceSample.viewer.name);
+  expect(sent.at(-1)).toContain("Human");
+  expect(draft()).toBe("");
+
   await click(find("nav a", "#development"));
+  expect(find("[role=log]").textContent).not.toContain(text);
   expect(draft()).toBe("Not finished");
+  await click(find("nav a", "#design"));
+  expect(timeline()).toEqual(sent);
+  expect(draft()).toBe("");
+});
+
+it("rejects whitespace-only messages from both Send and Enter", async () => {
+  await open("/");
+  const before = timeline();
+  await type(" \t\n ");
+  expect(find<HTMLButtonElement>("button", "Send").disabled).toBe(true);
+  await act(async () => {
+    find("textarea").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  });
+  expect(timeline()).toEqual(before);
+});
+
+const replyDraft = () => find<HTMLTextAreaElement>("aside textarea").value;
+const replies = () =>
+  [...document.querySelectorAll("aside [role=log] li")].map((row) => row.textContent);
+
+it("opens the report with chronological replies and adds one reply to the same thread", async () => {
+  await open("/");
+  const link = find("main a", "4 replies");
+  await click(link);
+  expect(panelTitle()).toBe("Session expiry");
+  expect(find("aside article").textContent).toContain("Sessions expire early");
+  const before = replies();
+  expect(before).toEqual([
+    expect.stringContaining("Opening a thread"),
+    expect.stringContaining("Tracking the investigation"),
+    expect.stringContaining("I can reproduce this"),
+    expect.stringContaining("I will compare"),
+  ]);
+  await type("Check <staging> again", "aside textarea");
+  await click(find("aside button", "Send"));
+  expect(replyDraft()).toBe("");
+  expect(link.textContent).toBe("5 replies");
+  expect(replies()).toEqual([...before, expect.stringContaining("Check <staging> again")]);
+  expect(replies().at(-1)).toContain(workspaceSample.viewer.name);
+  expect(find("main [role=log]").textContent).not.toContain("Check <staging> again");
+  await click(find("aside a", "Close"));
+  await click(link);
+  expect(replies()).toHaveLength(5);
+});
+
+it("starts one discussion on the first reply and reuses it after closing", async () => {
+  await open("/");
+  const link = find("main a", "Reply");
+  await click(link);
+  expect(replies()).toHaveLength(0);
+  await type("   ", "aside textarea");
+  expect(find<HTMLButtonElement>("aside button", "Send").disabled).toBe(true);
+  await type("First reply", "aside textarea");
+  await click(find("aside button", "Send"));
+  expect(link.textContent).toBe("1 reply");
+  expect(replies()).toEqual([expect.stringContaining("First reply")]);
+  await click(find("aside a", "Close"));
+  await click(link);
+  await type("Second reply", "aside textarea");
+  await click(find("aside button", "Send"));
+  expect(link.textContent).toBe("2 replies");
+  expect(replies()).toEqual([
+    expect.stringContaining("First reply"),
+    expect.stringContaining("Second reply"),
+  ]);
+});
+
+it("keeps drafts separate between the channel, an existing thread and a new discussion", async () => {
+  await open("/");
+  await type("Channel draft");
+  const report = find("main a", "4 replies");
+  const other = find("main a", "Reply");
+  await click(report);
+  await type("Report draft", "aside textarea");
+  await click(other);
+  expect(replyDraft()).toBe("");
+  await type("Other draft", "aside textarea");
+  await click(report);
+  expect(replyDraft()).toBe("Report draft");
+  await click(find("aside a", "Close"));
+  expect(draft()).toBe("Channel draft");
+  await click(other);
+  expect(replyDraft()).toBe("Other draft");
+});
+
+it.each(["Back", "Close"])(
+  "restores thread opener focus and channel scroll on %s",
+  async (action) => {
+    await open("/");
+    const log = find("main [role=log]");
+    log.scrollTop = -120;
+    const link = find("main a", "4 replies");
+    await click(link);
+    expect(document.activeElement).toBe(find("aside h2"));
+    // Opening the split panel reflows the channel in a browser.
+    log.scrollTop = -220;
+    if (action === "Back") {
+      await act(async () => {
+        router.history.back();
+        await router.load();
+      });
+    } else {
+      await click(find("aside a", "Close"));
+    }
+    expect(panelTitle()).toBeUndefined();
+    expect(document.activeElement).toBe(link);
+    expect(find("main [role=log]")).toBe(log);
+    expect(log.scrollTop).toBe(-120);
+  },
+);
+
+it.each<[string, (log: HTMLElement) => Promise<void>]>([
+  [
+    "a channel message is sent",
+    async () => {
+      await type("Newest message", "main textarea");
+      await click(find("main button", "Send"));
+    },
+  ],
+  [
+    "the channel is scrolled",
+    async (log) => {
+      log.dispatchEvent(new Event("wheel", { bubbles: true }));
+      log.scrollTop = 0;
+    },
+  ],
+])("keeps the new channel position on Close when %s beside a thread", async (_, move) => {
+  await open("/");
+  const log = find("main [role=log]");
+  log.scrollTop = -120;
+  await click(find("main a", "4 replies"));
+  await move(log);
+  expect(log.scrollTop).toBe(0);
+  await click(find("aside a", "Close"));
+  expect(log.scrollTop).toBe(0);
 });
 
 it("collapses and restores the sidebar", async () => {
@@ -154,14 +312,85 @@ it.each([
   expect(panelTitle()).toMatch(title);
 });
 
-it.each(["?task=unknown", "?task=task-session-expiry&page=auth-spec", "?task=%5B1%5D"])(
-  "opens no panel for an unknown or ambiguous link (%s)",
-  async (query) => {
-    await open(`/${query}`);
-    expect(heading()).toBe("#development");
-    expect(panelTitle()).toBeUndefined();
-  },
-);
+it.each([
+  "?task=unknown",
+  "?task=task-session-expiry&page=auth-spec",
+  "?task=%5B1%5D",
+  "?replyTo=message-report&task=task-session-expiry",
+  "?channel=development&replyTo=design-ada-proposal",
+])("opens no panel for an unknown or ambiguous link (%s)", async (query) => {
+  await open(`/${query}`);
+  expect(heading()).toBe("#development");
+  expect(panelTitle()).toBeUndefined();
+});
+
+it("opens a project from a conversation and restores the channel and draft on Back", async () => {
+  await open("/?channel=design");
+  await type("Still drafting");
+  await click(find("nav a", "Authentication"));
+  expect(router.state.location.search).toMatchObject({ project: "authentication" });
+  expect(heading()).toBe("Authentication");
+  expect(document.querySelector("textarea")).toBeNull();
+  expect([...document.querySelectorAll("main h2")].map((column) => column.textContent)).toEqual([
+    "Todo",
+    "In progress",
+    "Done",
+  ]);
+
+  await act(async () => {
+    router.history.back();
+    await router.load();
+  });
+  expect(heading()).toBe("#design");
+  expect(draft()).toBe("Still drafting");
+});
+
+it("filters out tasks from other projects even when their status matches", () => {
+  const { project, tasks } = workspaceSample;
+  const otherTask = {
+    ...tasks[0],
+    id: taskIdSchema.parse("other-task"),
+    projectId: projectIdSchema.parse("other"),
+    title: "Other project task",
+  };
+  const html = renderToString(
+    <ProjectBoard
+      project={project}
+      tasks={[...tasks, otherTask]}
+      renderTask={(task) => task.title}
+    />,
+  );
+  expect(html).toContain(tasks[0].title);
+  expect(html).not.toContain(otherTask.title);
+});
+
+it("keeps the board and panel in sync when a task moves, leaving an empty column", async () => {
+  await open("/?project=authentication");
+  const card = () => find("main a", "Investigate why");
+  expect(card().closest("section")?.querySelector("h2")?.textContent).toBe("In progress");
+  await click(card());
+  expect(panelTitle()).toMatch(/^Investigate why/);
+  expect(router.state.location.search).toMatchObject({
+    project: "authentication",
+    task: "task-session-expiry",
+  });
+
+  await act(async () => {
+    workspaceStoreFor(router).moveTask(taskIdSchema.parse("task-session-expiry"), "done");
+  });
+  expect(find("aside dl").textContent).toContain("Done");
+  expect(find("main section", "In progress").querySelectorAll("li")).toHaveLength(0);
+  expect(card().closest("section")?.querySelector("h2")?.textContent).toBe("Done");
+  expect(
+    [...document.querySelectorAll("main a")].filter((link) =>
+      link.textContent?.includes("Investigate why"),
+    ),
+  ).toHaveLength(1);
+
+  await click(find("aside a", "Close"));
+  expect(panelTitle()).toBeUndefined();
+  expect(heading()).toBe("Authentication");
+});
 
 it("shows a task change in the sidebar, the conversation and the open panel", async () => {
   await open("/?task=task-session-expiry");
@@ -184,7 +413,7 @@ it("opens a created task with its source message", async () => {
       source: { type: "message", id: source.id },
     });
   });
-  expect(find("nav section:nth-of-type(2) a:last-child").textContent).toContain(
+  expect(find("nav section[aria-label=Tasks] a:last-child").textContent).toContain(
     "Check the release",
   );
   await click(find("nav a", "Check the release"));
