@@ -13,7 +13,7 @@ vp run dev
 
 Open <http://localhost:3000>. No database, credentials or environment file is required. The home route is a workspace with local sample data: switch channels, send messages, open a project board, add a task, change its status, create a task from a message and return to it, and open the tasks and pages that a conversation links to. Changes last until you refresh, which restores the sample. See [workspace data](docs/workspace-data.md) to read, change or reset records in code. In development, the TanStack Devtools button in the lower-left opens the Router and Query panels.
 
-A local PostgreSQL database in Docker is available for upcoming persistence work, but the app does not need it yet. See [local database](docs/local-database.md) to start it, check the connection and run Drizzle migrations.
+A local PostgreSQL database in Docker is available for upcoming persistence work, but the workspace does not need it yet. See [local database](docs/local-database.md) to start it, check the connection, query it from a server function and run Drizzle migrations.
 
 Previews and spikes are kept at their own URLs, not linked from the workspace. The `/dev` routes return 404 in production.
 
@@ -22,6 +22,7 @@ Previews and spikes are kept at their own URLs, not linked from the workspace. T
 | [`/preview`](http://localhost:3000/preview)                   | [Compact and spacious density](docs/density-preview.md)                  |
 | [`/dev/workspace`](http://localhost:3000/dev/workspace)       | [Workspace navigation prototype](docs/workspace-navigation-prototype.md) |
 | [`/dev/editor`](http://localhost:3000/dev/editor)             | [Rich text editor prototype](docs/rich-text-editor-prototype.md)         |
+| [`/dev/database`](http://localhost:3000/dev/database)         | [Database check from the Worker](docs/local-database.md#start-and-check) |
 | [`/dev/shared-views`](http://localhost:3000/dev/shared-views) | [TanStack DB spike](docs/tanstack-db-spike.md)                           |
 
 See [frontend architecture](docs/frontend-architecture.md#frontend-boundaries) for module boundaries, import conventions and where to put tests.
