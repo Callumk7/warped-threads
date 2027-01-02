@@ -1,0 +1,26 @@
+# Local development database. See docs/local-database.md.
+# The credentials are fixed, local-only defaults; the port listens on loopback only.
+name: warped-threads
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: warped
+      POSTGRES_PASSWORD: warped
+      POSTGRES_DB: warped_threads
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18 images keep data under a versioned directory inside this path.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=warped --dbname=warped_threads"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+
+volumes:
+  postgres-data:
