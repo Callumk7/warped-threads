@@ -15,6 +15,8 @@ dist-ssr
 .vinxi
 __unconfig*
 todos.json
+test-results
+playwright-report
 !.vscode/
 !.vscode/settings.json
 !.vscode/extensions.json

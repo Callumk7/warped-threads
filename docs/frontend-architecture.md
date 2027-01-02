@@ -104,7 +104,7 @@ Style with Tailwind utilities in the markup. `src/styles.css` holds only Tailwin
 
 ### Test placement
 
-Put tests in a `__tests__/` directory beside the code they cover, named `*.test.ts` or `*.test.tsx`. For example, `src/domain/message.ts` is covered by `src/domain/__tests__/message.test.ts`. Route and cross-feature tests follow the same rule, so home route tests are in `src/routes/__tests__/`. `routeFileIgnorePattern` in `tsr.config.json` keeps those directories out of route generation. Use `vite-plus/test` and run `vp test`. Keep fixtures with the tests that use them unless they also serve as a runtime data adapter.
+Put tests in a `__tests__/` directory beside the code they cover, named `*.test.ts` or `*.test.tsx`. For example, `src/domain/message.ts` is covered by `src/domain/__tests__/message.test.ts`. Route and cross-feature tests follow the same rule, so home route tests are in `src/routes/__tests__/`. `routeFileIgnorePattern` in `tsr.config.json` keeps those directories out of route generation. Use `vite-plus/test` and run `vp test`. Browser specs are the exception: they live in `e2e/`, named `*.spec.ts`, and run with `vp run test:e2e` (see the [README](../README.md#browser-tests)). Keep fixtures with the tests that use them unless they also serve as a runtime data adapter.
 
 ```mermaid
 flowchart TD

@@ -36,6 +36,19 @@ vp run build
 
 The project build produces client and Cloudflare Worker bundles. Building and running locally do not deploy anything.
 
+### Browser tests
+
+Playwright runs the specs in `e2e/` in Chromium. `vp test` does not run them. Install the browser once, then run the suite:
+
+```sh
+vp exec playwright install chromium   # add --with-deps on a fresh Linux machine
+vp run test:e2e
+```
+
+The command builds the app and serves the build on port 3100, so it runs alongside `vp run dev`. Each test opens `/` in a fresh browser context, which starts the workspace from its sample data; `e2e/support/workspace.ts` owns that reset. To test a server that is already running instead, such as the dev server, set `E2E_BASE_URL=http://localhost:3000`.
+
+A failed test keeps a screenshot and trace in `test-results/`. Open the trace with `vp exec playwright show-trace <path>/trace.zip`, or the report with `vp exec playwright show-report`. Both folders are ignored by Git.
+
 ### ENG-102 verification
 
 A fresh install and local start succeeded without an environment file or `DATABASE_URL`. The `/` response already contained the Warped Threads heading, and Chrome hydrated the page and opened both devtools panels without browser errors.
