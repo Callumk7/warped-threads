@@ -14,11 +14,13 @@ export function ProjectBoard({
   tasks,
   headingRef,
   renderTask,
+  addTask,
 }: {
   project: Project;
   tasks: Task[];
   headingRef?: Ref<HTMLHeadingElement>;
   renderTask: (task: Task) => ReactNode;
+  addTask?: ReactNode;
 }) {
   const projectTasks = tasks.filter((task) => task.projectId === project.id);
 
@@ -45,6 +47,7 @@ export function ProjectBoard({
                   <li key={task.id}>{renderTask(task)}</li>
                 ))}
             </ul>
+            {status === "todo" && addTask ? <div className="mt-stack">{addTask}</div> : null}
           </section>
         ))}
       </div>

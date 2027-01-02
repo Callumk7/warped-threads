@@ -32,6 +32,7 @@ import { ChannelView } from "#/features/channels/channel-view";
 import { ThreadView } from "#/features/channels/thread-view";
 import { PageDetail } from "#/features/pages/page-detail";
 import { ProjectBoard } from "#/features/projects/project-board";
+import { AddTaskControl } from "#/features/tasks/add-task-control";
 import { TaskDetail } from "#/features/tasks/task-detail";
 
 import type { HomeSearch } from "./home-search";
@@ -212,6 +213,11 @@ function HomeWorkspace({ store, search }: { store: WorkspaceStore; search: HomeS
                 project={project}
                 tasks={tasks}
                 headingRef={heading}
+                addTask={
+                  <AddTaskControl
+                    onCreate={(title) => store.createTask({ projectId: project.id, title })}
+                  />
+                }
                 renderTask={(task) => (
                   <ResourceLink
                     {...detailLink("task", task.id)}
@@ -272,6 +278,7 @@ function HomeWorkspace({ store, search }: { store: WorkspaceStore; search: HomeS
                       actors={actors}
                       channels={channels}
                       renderReference={renderReference}
+                      onStatusChange={(status) => store.moveTask(detail.record.id, status)}
                     />
                   ) : (
                     <PageDetail
@@ -299,11 +306,13 @@ function TaskPanel({
   actors,
   channels,
   renderReference,
+  onStatusChange,
 }: {
   task: Task;
   actors: Actor[];
   channels: Channel[];
   renderReference: (reference: ResourceRef) => ReactNode;
+  onStatusChange: (status: Task["status"]) => void;
 }) {
   const source = task.references.find((reference) => reference.type === "message");
   const { data: project } = useLiveQuery({ query: projectQuery(task.projectId) });
@@ -321,6 +330,7 @@ function TaskPanel({
         assignee={actors.find(({ id }) => id === task.assigneeId)}
         source={message && author && channel && { message, author, channelName: channel.name }}
         renderReference={renderReference}
+        onStatusChange={onStatusChange}
       />
     )
   );
