@@ -3,9 +3,9 @@ import { Editor } from "@tiptap/core";
 import type { JSONContent } from "@tiptap/core";
 import { generateUniqueIds } from "@tiptap/extension-unique-id";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { blockIdAt, findBlock, moveBlock, savedPageSchema } from "../-blocks";
-import { pageExtensions } from "../-extensions";
-import { samplePage } from "../-fixture";
+import { blockIdAt, findBlock, moveBlock, savedPageSchema } from "../blocks";
+import { pageExtensions } from "../extensions";
+import { samplePage } from "../fixture";
 
 const extensions = pageExtensions();
 let editor: Editor;

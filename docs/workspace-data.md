@@ -6,7 +6,7 @@ It uses TanStack DB collections, as the [ENG-107 spike](tanstack-db-spike.md) re
 
 ## Lifetime
 
-`workspaceStoreFor(router)` in `src/routes/-workspace-store.ts` creates a store the first time a router needs one, then returns the same store.
+`workspaceStoreFor(router)` in `src/features/home/workspace-store.ts` creates a store the first time a router needs one, then returns the same store.
 
 - **In the browser** there is one router per page load, so changes survive navigation and are lost on refresh.
 - **On the server** each request has its own router, so each has its own store. It is cleaned up when the render finishes.

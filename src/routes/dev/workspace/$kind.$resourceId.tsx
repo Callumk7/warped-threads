@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getPrototypeResource, prototypeResources } from "#/data/workspace-prototype";
-import { resourceLink, validatePrototypeSearch } from "./-links";
-import { WorkspaceViews } from "./-shell";
+import { resourceLink, validatePrototypeSearch } from "#/features/dev/workspace/links";
+import { WorkspaceViews } from "#/features/dev/workspace/shell";
 
 export const Route = createFileRoute("/dev/workspace/$kind/$resourceId")({
   validateSearch: validatePrototypeSearch,

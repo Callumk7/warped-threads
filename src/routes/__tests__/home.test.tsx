@@ -9,7 +9,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { channelIdSchema, projectIdSchema, taskIdSchema } from "#/domain/ids";
 import { getRouter } from "#/router";
 
-import { workspaceStoreFor } from "../-workspace-store";
+import { workspaceStoreFor } from "#/features/home/workspace-store";
 
 // Development tooling, and it needs a real browser.
 vi.mock("@tanstack/react-devtools", () => ({ TanStackDevtools: () => null }));

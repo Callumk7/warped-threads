@@ -92,7 +92,7 @@ Create the directories below only when there is code to put in them. The home ro
 
 ### Imports and ownership
 
-- Routes own URL state, loaders and composition. They import feature entry points, shared UI and public data operations; features and shared modules do not import route files. Pass route-derived values and callbacks into views so the same view can render as a page or a panel.
+- Routes own URL state, loaders and composition. Keep feature implementations and route helpers outside `src/routes/`, in their owning feature or shared module. They import feature entry points, shared UI and public data operations; features and shared modules do not import route files. Pass route-derived values and callbacks into views so the same view can render as a page or a panel.
 - Features compose shared modules. Do not deep-import another feature's internals; compose features at the route or move genuinely shared behaviour into `src/modules/`. Shared modules never import features. Generic components do not depend on product modules or data access.
 - Routes, features and modules use named commands and queries from `src/data/`. Data adapters own transport and persistence details; UI and loaders do not import raw clients, endpoints or storage schemas. Start loaders can run on both server and client, so keep credentials and database clients behind a server-only boundary (for example, a Start server function).
 - Domain schemas and types can be consumed by any layer. The domain must not import routing, UI, collections, transport or persistence code.
@@ -100,7 +100,7 @@ Create the directories below only when there is code to put in them. The home ro
 
 ### Styling
 
-Style with Tailwind utilities in the markup. `src/styles.css` holds only Tailwind setup, shared tokens, density values and base rules. Colours are theme tokens (`bg-surface-muted`), and density-aware sizes come from the nearest `data-density` container (`px-row-x`, `text-ui`, `min-h-control`). Write a stylesheet only for markup we can't add classes to, and say why in the file. The one exception today is `src/routes/dev/editor/-editor.css`, for elements that Tiptap generates.
+Style with Tailwind utilities in the markup. `src/styles.css` holds only Tailwind setup, shared tokens, density values and base rules. Colours are theme tokens (`bg-surface-muted`), and density-aware sizes come from the nearest `data-density` container (`px-row-x`, `text-ui`, `min-h-control`). Write a stylesheet only for markup we can't add classes to, and say why in the file. The one exception today is `src/features/dev/editor/editor.css`, for elements that Tiptap generates.
 
 ### Test placement
 

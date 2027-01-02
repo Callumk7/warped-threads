@@ -27,8 +27,8 @@ import { ChannelView } from "#/features/channels/channel-view";
 import { PageDetail } from "#/features/pages/page-detail";
 import { TaskDetail } from "#/features/tasks/task-detail";
 
-import type { HomeSearch } from "./-home-search";
-import { workspaceStoreFor } from "./-workspace-store";
+import type { HomeSearch } from "./home-search";
+import { workspaceStoreFor } from "./workspace-store";
 
 type Detail = { type: "task"; record: Task } | { type: "page"; record: Page };
 
