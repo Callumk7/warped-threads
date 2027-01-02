@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { ReactNode, Ref } from "react";
 
 import { Composer } from "#/components/composer";
@@ -14,6 +14,8 @@ export function ChannelView({
   actors,
   headingRef,
   renderReference,
+  renderReplyLink,
+  panelOpen,
   defaultDraft,
   onDraftChange,
   onSend,
@@ -23,11 +25,27 @@ export function ChannelView({
   actors: Actor[];
   headingRef?: Ref<HTMLHeadingElement>;
   renderReference: (reference: ResourceRef) => ReactNode;
+  renderReplyLink: (message: Message, onOpen: () => void) => ReactNode;
+  panelOpen: boolean;
   defaultDraft?: string;
   onDraftChange?: (draft: string) => void;
   onSend: (text: string) => void;
 }) {
   const timeline = useRef<HTMLDivElement>(null);
+  // The split panel reflows messages. Browser scroll anchoring alone doesn't always
+  // undo the offset when the channel widens again (especially in a reversed column).
+  const savedScroll = useRef<number | null>(null);
+  function rememberScroll() {
+    if (!panelOpen && timeline.current) savedScroll.current = timeline.current.scrollTop;
+  }
+
+  useLayoutEffect(() => {
+    if (!panelOpen && timeline.current && savedScroll.current !== null) {
+      timeline.current.scrollTop = savedScroll.current;
+      savedScroll.current = null;
+    }
+  }, [panelOpen]);
+
   const headingId = `channel-${channel.id}`;
 
   return (
@@ -55,6 +73,7 @@ export function ChannelView({
               <li key={message.id}>
                 <MessageRow message={message} author={author}>
                   {message.references.map(renderReference)}
+                  {renderReplyLink(message, rememberScroll)}
                 </MessageRow>
               </li>
             ) : null;

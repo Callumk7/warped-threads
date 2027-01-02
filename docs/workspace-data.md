@@ -44,7 +44,7 @@ Write only through the store. Each command validates its input with the domain s
 
 A task stores the reference to its source, so the two are created in one write. The source does not get a link back: backlinks are derived.
 
-Only `postMessage` has a control in the workspace so far.
+Channel reply links use `?channel=<channelId>&replyTo=<messageId>`. The panel resolves the original in the selected channel only. Opening it does not create a thread. The first reply calls `startThread`; subsequent replies call `postMessage` on the same discussion. The channel uses `threadsQuery` and `replyCountsQuery` to show live counts without loading every reply body. Drafts are keyed by the original message, separately from channel drafts.
 
 ## Reset
 
