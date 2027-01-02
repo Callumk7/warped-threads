@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 if (!process.argv.includes("--yes")) {
   console.error(
     [
-      "This permanently deletes every table and row in the local Docker database (volume warped-threads_postgres-data).",
+      "This permanently deletes every table and row in the local Docker database, for every checkout that shares its Compose project.",
       "It does not apply migrations or seed data afterwards.",
       "To continue, run: vp run db:reset --yes",
     ].join("\n"),

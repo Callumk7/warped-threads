@@ -27,6 +27,14 @@ Stop the database with `vp run db:down`. Stopping, restarting or rebooting keeps
 
 The credentials are fixed local defaults and the port is not reachable from other machines. If port 5432 is taken, set `POSTGRES_PORT` (in your shell or `.env`) and change the port in `DATABASE_URL` to match.
 
+Every checkout of the repository shares one database by default: `compose.yaml` fixes the Compose project name, so `db:down` or `db:reset` in one worktree also stops or erases it for the others. To give a checkout its own database, add a different project name and port to its `.env` and update `DATABASE_URL` to match:
+
+```sh
+COMPOSE_PROJECT_NAME=warped-threads-review
+POSTGRES_PORT=5433
+DATABASE_URL=postgres://warped:warped@127.0.0.1:5433/warped_threads
+```
+
 Variables already set in your shell override `.env`. Keep real credentials out of the repository: `.env` and `.env.*` are ignored, and only `.env.example` is committed. Vite exposes only `VITE_`-prefixed variables to the browser, so `DATABASE_URL` stays server-side. Never give it that prefix.
 
 ## Migrations
