@@ -3,11 +3,11 @@ import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import { useState } from "react";
 import { Button } from "#/components/button";
 import { blockRefSchema } from "#/domain/resource-ref";
-import { blockIdAt, findBlock, moveBlock, savedPageSchema } from "./-blocks";
-import type { SavedPage } from "./-blocks";
-import { composerExtensions, pageExtensions } from "./-extensions";
-import { samplePage } from "./-fixture";
-import { mentionPopup } from "./-mention-popup";
+import { blockIdAt, findBlock, moveBlock, savedPageSchema } from "./blocks";
+import type { SavedPage } from "./blocks";
+import { composerExtensions, pageExtensions } from "./extensions";
+import { samplePage } from "./fixture";
+import { mentionPopup } from "./mention-popup";
 
 const storageKey = "eng-103:page";
 

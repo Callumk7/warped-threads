@@ -1,5 +1,5 @@
 import { ReactRenderer } from "@tiptap/react";
-import type { MentionItem, MentionPopup } from "./-extensions";
+import type { MentionItem, MentionPopup } from "./extensions";
 
 type ListProps = {
   items: MentionItem[];

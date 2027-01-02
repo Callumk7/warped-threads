@@ -1,7 +1,7 @@
 import { createMemoryHistory } from "@tanstack/react-router";
 import { expect, it } from "vite-plus/test";
 import { getRouter } from "#/router";
-import { panelLink, resourceLink } from "../-links";
+import { panelLink, resourceLink } from "../links";
 import { prototypeResources } from "#/data/workspace-prototype";
 
 const { channel, thread, task, page } = prototypeResources;

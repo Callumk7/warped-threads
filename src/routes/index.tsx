@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { Home } from "./-home";
-import { validateHomeSearch } from "./-home-search";
+import { Home } from "#/features/home/home";
+import { validateHomeSearch } from "#/features/home/home-search";
 
 export const Route = createFileRoute("/")({
   validateSearch: validateHomeSearch,

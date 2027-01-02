@@ -6,7 +6,7 @@ import { SplitView } from "#/components/split-view";
 import { WorkspaceFrame } from "#/components/workspace-frame";
 import { prototypeResources } from "#/data/workspace-prototype";
 import type { PrototypeResource } from "#/data/workspace-prototype";
-import { panelLink, resourceLink } from "./-links";
+import { panelLink, resourceLink } from "./links";
 
 const { channel, thread, task, page } = prototypeResources;
 type PanelResource = typeof thread | typeof task;

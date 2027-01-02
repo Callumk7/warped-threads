@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { SharedViewsPage } from "./-views";
+import { SharedViewsPage } from "#/features/dev/shared-views/views";
 
 export const Route = createFileRoute("/dev/shared-views")({
   validateSearch: (search: Record<string, unknown>) => ({
