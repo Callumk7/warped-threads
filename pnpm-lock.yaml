@@ -1,3 +1,97 @@
+---
+lockfileVersion: '9.0'
+
+importers:
+
+  .:
+    configDependencies: {}
+    packageManagerDependencies:
+      '@pnpm/exe':
+        specifier: 10.34.4
+        version: 10.34.4
+      pnpm:
+        specifier: 10.34.4
+        version: 10.34.4
+
+packages:
+
+  '@pnpm/exe@10.34.4':
+    resolution: {integrity: sha512-rBg+fjbO68KlFi3bNEnedyBUW5nu+fJdjiA5BmGFeQaRyRkyt0cvm6MBT65ZEP5fplh/Y6M1tmir9Oz09NYxHQ==}
+    hasBin: true
+
+  '@pnpm/linux-arm64@10.34.4':
+    resolution: {integrity: sha512-PCBpbcneXjKwrp86scDasphilTY4ZwWN6KjidudD8H08zHKzqDBJOwYClqUSjvAQzfwTr8wjpGxInLIApdkqEg==}
+    cpu: [arm64]
+    os: [linux]
+    hasBin: true
+
+  '@pnpm/linux-x64@10.34.4':
+    resolution: {integrity: sha512-6gsJT9HUs1kBsJANC5SEJNRGAMzjGMKgxEtCvPLYd7NIktbh1GH5Ktcu7nLYcbxX8SirCHHzhZiMolW0mvzoqA==}
+    cpu: [x64]
+    os: [linux]
+    hasBin: true
+
+  '@pnpm/macos-arm64@10.34.4':
+    resolution: {integrity: sha512-K2quNi8GEwI6INshDRN48G4VprYwKfOJFB5VXwNB2V41j65Ck5LJRjB44AYGaaoOPqDWrVPpxf5SdqjvxaAVaA==}
+    cpu: [arm64]
+    os: [darwin]
+    hasBin: true
+
+  '@pnpm/macos-x64@10.34.4':
+    resolution: {integrity: sha512-JhKmfB3tCrk6OV0GbpDjZWoQP1EGHO7UZdhYO3SW1j/Jp2sM5w1A4sPW3L8QTF3GftUUaX1UfPzS1+XJ2t0KBw==}
+    cpu: [x64]
+    os: [darwin]
+    hasBin: true
+
+  '@pnpm/win-arm64@10.34.4':
+    resolution: {integrity: sha512-Do6YuBNDFP8wmh1a6lXBwPHb73vROg6IFIWZUNRQMG00QngBptN/LGz/oUv1czy62zH7w4D/7MPEhx8yb9nFHA==}
+    cpu: [arm64]
+    os: [win32]
+    hasBin: true
+
+  '@pnpm/win-x64@10.34.4':
+    resolution: {integrity: sha512-KNUojrj5+c6Wk0yYPIr6/LQ3fToLeNq1istUtRPNFW5XjRXEw8ZQ2jw01ipwXMKFC46hHOMxV8dfZ8d2/YPfeQ==}
+    cpu: [x64]
+    os: [win32]
+    hasBin: true
+
+  pnpm@10.34.4:
+    resolution: {integrity: sha512-h2i+VSAK4/Iia2Un/Momh+FLxOXxLXchoPJdo99HkVF3BYZI20F3uvNIEg+guidS2NjZP2vq8f5krhjajelhrw==}
+    engines: {node: '>=18.12'}
+    hasBin: true
+
+snapshots:
+
+  '@pnpm/exe@10.34.4':
+    optionalDependencies:
+      '@pnpm/linux-arm64': 10.34.4
+      '@pnpm/linux-x64': 10.34.4
+      '@pnpm/macos-arm64': 10.34.4
+      '@pnpm/macos-x64': 10.34.4
+      '@pnpm/win-arm64': 10.34.4
+      '@pnpm/win-x64': 10.34.4
+
+  '@pnpm/linux-arm64@10.34.4':
+    optional: true
+
+  '@pnpm/linux-x64@10.34.4':
+    optional: true
+
+  '@pnpm/macos-arm64@10.34.4':
+    optional: true
+
+  '@pnpm/macos-x64@10.34.4':
+    optional: true
+
+  '@pnpm/win-arm64@10.34.4':
+    optional: true
+
+  '@pnpm/win-x64@10.34.4':
+    optional: true
+
+  pnpm@10.34.4: {}
+
+---
 lockfileVersion: '9.0'
 
 settings:
@@ -72,6 +166,9 @@ importers:
       '@cloudflare/vite-plugin':
         specifier: ^2.2.3
         version: 2.2.3(@types/node@22.20.8)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(typescript@6.0.3))(workerd@1.20261217.1)
+      '@playwright/test':
+        specifier: 1.66.1
+        version: 1.66.1
       '@tanstack/devtools-vite':
         specifier: 0.8.8
         version: 0.8.8(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(typescript@6.0.3))
@@ -134,7 +231,7 @@ importers:
         version: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(typescript@6.0.3)'
       vite-plus:
         specifier: 'catalog:'
-        version: 1.11.1(@types/node@22.20.8)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(tsx@4.23.18)(typescript@6.0.3)
+        version: 1.11.1(@types/node@22.20.8)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(playwright@1.66.1)(tsx@4.23.18)(typescript@6.0.3)
 
 packages:
 
@@ -1062,6 +1159,11 @@ packages:
   '@oxlint/plugins@1.98.0':
     resolution: {integrity: sha512-yOZ4Fq7szYty3KwAYADr66WhT27kwK41U26WgV08pWkp27WZFtdjuwJSzzgp5bTmSQe/q9DA1MU0W+j+KbXtZw==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
+
+  '@playwright/test@1.66.1':
+    resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
@@ -2513,6 +2615,16 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.66.1:
+    resolution: {integrity: sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==}
+    engines: {node: '>=20'}
+    hasBin: true
+
   pngjs@7.0.0:
     resolution: {integrity: sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow==}
     engines: {node: '>=14.19.0'}
@@ -3593,6 +3705,10 @@ snapshots:
     optional: true
 
   '@oxlint/plugins@1.98.0': {}
+
+  '@playwright/test@1.66.1':
+    dependencies:
+      playwright: 1.66.1
 
   '@polka/url@1.0.0-next.29': {}
 
@@ -4932,7 +5048,7 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
-  oxfmt@0.83.0(vite-plus@1.11.1(@types/node@22.20.8)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(tsx@4.23.18)(typescript@6.0.3)):
+  oxfmt@0.83.0(vite-plus@1.11.1(@types/node@22.20.8)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(playwright@1.66.1)(tsx@4.23.18)(typescript@6.0.3)):
     dependencies:
       tinypool: 2.2.0
     optionalDependencies:
@@ -4955,9 +5071,9 @@ snapshots:
       '@oxfmt/binding-win32-arm64-msvc': 0.83.0
       '@oxfmt/binding-win32-ia32-msvc': 0.83.0
       '@oxfmt/binding-win32-x64-msvc': 0.83.0
-      vite-plus: 1.11.1(@types/node@22.20.8)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(tsx@4.23.18)(typescript@6.0.3)
+      vite-plus: 1.11.1(@types/node@22.20.8)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(playwright@1.66.1)(tsx@4.23.18)(typescript@6.0.3)
 
-  oxlint@1.98.0(vite-plus@1.11.1(@types/node@22.20.8)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(tsx@4.23.18)(typescript@6.0.3)):
+  oxlint@1.98.0(vite-plus@1.11.1(@types/node@22.20.8)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(playwright@1.66.1)(tsx@4.23.18)(typescript@6.0.3)):
     optionalDependencies:
       '@oxlint/binding-android-arm-eabi': 1.98.0
       '@oxlint/binding-android-arm64': 1.98.0
@@ -4978,13 +5094,19 @@ snapshots:
       '@oxlint/binding-win32-arm64-msvc': 1.98.0
       '@oxlint/binding-win32-ia32-msvc': 1.98.0
       '@oxlint/binding-win32-x64-msvc': 1.98.0
-      vite-plus: 1.11.1(@types/node@22.20.8)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(tsx@4.23.18)(typescript@6.0.3)
+      vite-plus: 1.11.1(@types/node@22.20.8)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(playwright@1.66.1)(tsx@4.23.18)(typescript@6.0.3)
 
   pathe@2.0.3: {}
 
   picocolors@1.1.1: {}
 
   picomatch@4.0.7: {}
+
+  playwright-core@1.66.1: {}
+
+  playwright@1.66.1:
+    dependencies:
+      playwright-core: 1.66.1
 
   pngjs@7.0.0: {}
 
@@ -5284,7 +5406,7 @@ snapshots:
 
   uuid@14.0.3: {}
 
-  vite-plus@1.11.1(@types/node@22.20.8)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(tsx@4.23.18)(typescript@6.0.3):
+  vite-plus@1.11.1(@types/node@22.20.8)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(playwright@1.66.1)(tsx@4.23.18)(typescript@6.0.3):
     dependencies:
       '@oxc-project/runtime': 0.163.0
       '@oxc-project/types': 0.163.0
@@ -5296,8 +5418,8 @@ snapshots:
       '@vitest/snapshot': 5.1.2
       '@vitest/spy': 5.1.2
       '@vitest/utils': 5.1.2
-      oxfmt: 0.83.0(vite-plus@1.11.1(@types/node@22.20.8)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(tsx@4.23.18)(typescript@6.0.3))
-      oxlint: 1.98.0(vite-plus@1.11.1(@types/node@22.20.8)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(tsx@4.23.18)(typescript@6.0.3))
+      oxfmt: 0.83.0(vite-plus@1.11.1(@types/node@22.20.8)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(playwright@1.66.1)(tsx@4.23.18)(typescript@6.0.3))
+      oxlint: 1.98.0(vite-plus@1.11.1(@types/node@22.20.8)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(playwright@1.66.1)(tsx@4.23.18)(typescript@6.0.3))
       tsrs: 7.1.0-rc.5
       vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(typescript@6.0.3)'
       vitest: 5.1.2(@types/node@22.20.8)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(typescript@6.0.3))(happy-dom@21.0.4)
@@ -5310,6 +5432,7 @@ snapshots:
       '@voidzero-dev/vite-plus-linux-x64-musl': 1.11.1
       '@voidzero-dev/vite-plus-win32-arm64-msvc': 1.11.1
       '@voidzero-dev/vite-plus-win32-x64-msvc': 1.11.1
+      playwright: 1.66.1
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
       - '@astrojs/compiler-rs'

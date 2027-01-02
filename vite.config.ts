@@ -1,4 +1,4 @@
-import { defineConfig, lazyPlugins } from "vite-plus";
+import { defaultExclude, defineConfig, lazyPlugins } from "vite-plus";
 import { devtools } from "@tanstack/devtools-vite";
 
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -17,6 +17,9 @@ const config = defineConfig({
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true, typeCheck: true },
   },
+  // Playwright runs the browser specs in e2e/, and its reports would reload a dev server it tests.
+  test: { exclude: [...defaultExclude, "e2e/**"] },
+  server: { watch: { ignored: ["**/test-results/**", "**/playwright-report/**"] } },
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() =>
     // Node tests don't start the Cloudflare SSR worker or devtools server.
