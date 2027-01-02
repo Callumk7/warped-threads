@@ -63,10 +63,14 @@ async function click(element: HTMLElement) {
 }
 
 async function type(text: string, selector = "textarea") {
-  const input = find<HTMLTextAreaElement>(selector);
+  const input = find<HTMLTextAreaElement | HTMLInputElement>(selector);
   await act(async () => {
     // Skips the setter React puts on the element, which would hide the change from it.
-    Reflect.set(HTMLTextAreaElement.prototype, "value", text, input);
+    const prototype =
+      input instanceof HTMLTextAreaElement
+        ? HTMLTextAreaElement.prototype
+        : HTMLInputElement.prototype;
+    Reflect.set(prototype, "value", text, input);
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
@@ -390,6 +394,90 @@ it("keeps the board and panel in sync when a task moves, leaving an empty column
   await click(find("aside a", "Close"));
   expect(panelTitle()).toBeUndefined();
   expect(heading()).toBe("Authentication");
+});
+
+const todoColumn = () => find("main section", "Todo");
+const columnOf = (title: string) =>
+  find("main a", title).closest("section")?.querySelector("h2")?.textContent;
+const cardsNamed = (title: string) =>
+  [...document.querySelectorAll("main a")].filter((link) => link.textContent?.includes(title));
+
+it("adds a task by title to the current project's Todo column", async () => {
+  await open("/?project=authentication");
+  const title = "Rotate the staging signing key";
+  await click(find("main button", "Add task"));
+  expect(find<HTMLButtonElement>("main button", "Add task").disabled).toBe(true);
+  await type("   ", "main input");
+  expect(find<HTMLButtonElement>("main button", "Add task").disabled).toBe(true);
+  await type(title, "main input");
+  await click(find("main button", "Add task"));
+
+  expect(cardsNamed(title)).toHaveLength(1);
+  expect(columnOf(title)).toBe("Todo");
+  expect(todoColumn().textContent).toContain(title);
+  expect(find("nav a", title).textContent).toContain("To do");
+  expect(document.querySelector("main input")).toBeNull();
+  expect(document.activeElement).toBe(find("main button", "Add task"));
+
+  await click(find("nav a", "#development"));
+  await click(find("nav a", "Authentication"));
+  expect(cardsNamed(title)).toHaveLength(1);
+  expect(columnOf(title)).toBe("Todo");
+});
+
+it("leaves the board unchanged when task creation is cancelled", async () => {
+  await open("/?project=authentication");
+  const before = [...document.querySelectorAll("main a")].map((link) => link.textContent);
+  const sidebar = [...document.querySelectorAll("nav section[aria-label=Tasks] a")].map(
+    (link) => link.textContent,
+  );
+
+  await click(find("main button", "Add task"));
+  await type("Should not be created", "main input");
+  await click(find("main button", "Cancel"));
+
+  expect([...document.querySelectorAll("main a")].map((link) => link.textContent)).toEqual(before);
+  expect(
+    [...document.querySelectorAll("nav section[aria-label=Tasks] a")].map(
+      (link) => link.textContent,
+    ),
+  ).toEqual(sidebar);
+  expect(document.body.textContent).not.toContain("Should not be created");
+  expect(document.activeElement).toBe(find("main button", "Add task"));
+
+  await click(find("main button", "Add task"));
+  expect(find<HTMLInputElement>("main input").value).toBe("");
+});
+
+it("changes a task's status from the detail panel and keeps it across navigation", async () => {
+  await open("/?project=authentication");
+  const title = "Investigate why";
+  await click(find("main a", title));
+  expect(panelTitle()).toMatch(/^Investigate why/);
+  expect(find("aside button", "In progress").getAttribute("aria-pressed")).toBe("true");
+
+  await click(find("aside button", "Done"));
+  expect(find("aside button", "Done").getAttribute("aria-pressed")).toBe("true");
+  expect(find("aside button", "In progress").getAttribute("aria-pressed")).toBe("false");
+  expect(columnOf(title)).toBe("Done");
+  expect(find("main section", "In progress").querySelectorAll("li")).toHaveLength(0);
+  expect(cardsNamed(title)).toHaveLength(1);
+  expect(find("nav a", title).textContent).toContain("Done");
+
+  await click(find("aside button", "To do"));
+  expect(columnOf(title)).toBe("Todo");
+  expect(find("nav a", title).textContent).toContain("To do");
+
+  await click(find("aside a", "Close"));
+  await click(find("nav a", "#design"));
+  expect(heading()).toBe("#design");
+  await click(find("nav a", "Authentication"));
+  expect(columnOf(title)).toBe("Todo");
+  expect(cardsNamed(title)).toHaveLength(1);
+
+  await click(find("main a", title));
+  await click(find("aside button", "In progress"));
+  expect(columnOf(title)).toBe("In progress");
 });
 
 it("shows a task change in the sidebar, the conversation and the open panel", async () => {

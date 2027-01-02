@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 
+import { Button } from "#/components/button";
 import { taskStatusLabels } from "#/components/task-link";
 import type { Actor } from "#/domain/actor";
 import type { Message } from "#/domain/message";
 import type { Project } from "#/domain/project";
 import type { ResourceRef } from "#/domain/resource-ref";
-import type { Task } from "#/domain/task";
+import { taskStatusSchema } from "#/domain/task";
+import type { Task, TaskStatus } from "#/domain/task";
 
 export function TaskDetail({
   task,
@@ -13,6 +15,7 @@ export function TaskDetail({
   assignee,
   source,
   renderReference,
+  onStatusChange,
 }: {
   task: Task;
   project: Project;
@@ -20,14 +23,28 @@ export function TaskDetail({
   /** The message the task was created from. */
   source?: { message: Message; author: Actor; channelName: string };
   renderReference: (reference: ResourceRef) => ReactNode;
+  onStatusChange: (status: TaskStatus) => void;
 }) {
   const pages = task.references.filter(({ type }) => type === "page");
 
   return (
     <>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-row-x gap-y-1 *:[dt]:text-text-muted">
-        <dt>Status</dt>
-        <dd>{taskStatusLabels[task.status]}</dd>
+        <dt className="col-span-2">Status</dt>
+        <dd className="col-span-2">
+          <div className="flex flex-wrap gap-1" role="group" aria-label="Status">
+            {taskStatusSchema.options.map((status) => (
+              <Button
+                key={status}
+                selected={task.status === status}
+                aria-pressed={task.status === status}
+                onClick={() => onStatusChange(status)}
+              >
+                {taskStatusLabels[status]}
+              </Button>
+            ))}
+          </div>
+        </dd>
         <dt>Assignee</dt>
         <dd>{assignee?.name ?? "Unassigned"}</dd>
         <dt>Project</dt>
