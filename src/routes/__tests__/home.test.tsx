@@ -545,3 +545,98 @@ it("renders each request from its own sample and hydrates it without a mismatch"
   expect(onRecoverableError).not.toHaveBeenCalled();
   expect(panelTitle()).toMatch(/^Warn people/);
 });
+
+const inside = (container: Element, selector: string, text = "") => {
+  const match = [...container.querySelectorAll<HTMLElement>(selector)].find((element) =>
+    element.textContent?.includes(text),
+  );
+  if (!match) throw new Error(`No ${selector} containing "${text}"`);
+  return match;
+};
+const sidebarTasks = () =>
+  [...document.querySelectorAll("nav section[aria-label=Tasks] a")].map((link) => link.textContent);
+const linksNamed = (title: string) =>
+  [...document.querySelectorAll("a")].filter(
+    (link) => link.textContent?.includes(title) && !link.closest("nav"),
+  );
+
+it("creates one linked task from a channel message and returns to it from the board", async () => {
+  await open("/");
+  const message = () => find("main article", "identity provider upgrade");
+  const before = sidebarTasks();
+
+  await click(inside(message(), "button", "Create task"));
+  expect(find<HTMLSelectElement>("main select").selectedOptions[0].textContent).toBe(
+    "Authentication",
+  );
+  expect(find<HTMLInputElement>("main input").value).toBe(
+    "The identity provider upgrade is live on staging. Shout if sign-in behaves…",
+  );
+  await click(inside(message(), "button", "Cancel"));
+  expect(sidebarTasks()).toEqual(before);
+  expect(message().querySelector("a[href*=task]")).toBeNull();
+  expect(document.activeElement).toBe(inside(message(), "button", "Create task"));
+
+  const title = "Check sign-in after the upgrade";
+  await click(inside(message(), "button", "Create task"));
+  await type(title, "main input");
+  await click(inside(message(), "button", "Create task"));
+  expect(sidebarTasks()).toEqual([...before, expect.stringContaining(title)]);
+  expect(inside(message(), "a", title).textContent).toBe(`Task · To do${title}`);
+  expect(linksNamed(title)).toHaveLength(1);
+  expect(document.querySelector("main select")).toBeNull();
+
+  await click(find("nav a", "Authentication"));
+  expect(columnOf(title)).toBe("Todo");
+  expect(find("main a", title).textContent).toBe(`Task · From #development${title}`);
+  await click(find("main a", title));
+  await click(find("aside button", "Done"));
+  expect(columnOf(title)).toBe("Done");
+
+  await click(find("aside a", "Go to message"));
+  expect(router.state.location.search).toEqual({
+    channel: "development",
+    message: "dev-alex-deploy",
+  });
+  expect(heading()).toBe("#development");
+  expect(panelTitle()).toBeUndefined();
+  expect(document.activeElement).toBe(message());
+  expect(message().getAttribute("aria-current")).toBe("true");
+  expect(inside(message(), "a", title).textContent).toBe(`Task · Done${title}`);
+  expect(linksNamed(title)).toHaveLength(1);
+  expect(sidebarTasks().filter((task) => task?.includes(title))).toHaveLength(1);
+});
+
+it("creates a task from a thread reply and returns to the reply in its thread", async () => {
+  await open("/");
+  await click(find("main a", "4 replies"));
+  const reply = () => find("aside article", "I can reproduce this");
+  expect(find("aside article").querySelector("button")).toBeNull();
+
+  const title = "Reproduce on staging";
+  await click(inside(reply(), "button", "Create task"));
+  await type(title, "aside input");
+  await click(inside(reply(), "button", "Create task"));
+  expect(inside(reply(), "a", title).textContent).toBe(`Task · To do${title}`);
+  expect(linksNamed(title)).toHaveLength(1);
+
+  await click(inside(reply(), "a", title));
+  expect(panelTitle()).toBe(title);
+  expect(find("aside blockquote footer").textContent).toMatch(/in a thread in #development$/);
+  await click(find("aside button", "In progress"));
+
+  await click(find("nav a", "Authentication"));
+  expect(find("main a", title).textContent).toBe(`Task · From a thread in #development${title}`);
+  await click(find("main a", title));
+  await click(find("aside a", "Go to message"));
+  expect(router.state.location.search).toMatchObject({
+    channel: "development",
+    replyTo: "message-report",
+  });
+  expect(panelTitle()).toBe("Session expiry");
+  expect(document.activeElement).toBe(reply());
+  expect(reply().getAttribute("aria-current")).toBe("true");
+  expect(inside(reply(), "a", title).textContent).toBe(`Task · In progress${title}`);
+  expect(linksNamed(title)).toHaveLength(1);
+  expect(sidebarTasks().filter((task) => task?.includes(title))).toHaveLength(1);
+});

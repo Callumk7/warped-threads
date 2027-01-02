@@ -2,19 +2,19 @@ import { useLayoutEffect, useRef } from "react";
 import type { ReactNode, Ref } from "react";
 
 import { Composer } from "#/components/composer";
-import { MessageRow } from "#/components/message-row";
+import { MessageRow, useFocusedMessage } from "#/components/message-row";
 import type { Actor } from "#/domain/actor";
 import type { Channel } from "#/domain/channel";
 import type { Message } from "#/domain/message";
-import type { ResourceRef } from "#/domain/resource-ref";
 
 export function ChannelView({
   channel,
   messages,
   actors,
   headingRef,
-  renderReference,
-  renderReplyLink,
+  focusedMessageId,
+  renderLinks,
+  renderActions,
   panelOpen,
   defaultDraft,
   onDraftChange,
@@ -24,8 +24,12 @@ export function ChannelView({
   messages: Message[];
   actors: Actor[];
   headingRef?: Ref<HTMLHeadingElement>;
-  renderReference: (reference: ResourceRef) => ReactNode;
-  renderReplyLink: (message: Message, onOpen: () => void) => ReactNode;
+  /** Highlighted and focused, such as the message a task was created from. */
+  focusedMessageId?: string;
+  /** The resources linked to a message. */
+  renderLinks: (message: Message) => ReactNode;
+  /** Call `onOpen` before opening the message's thread, so closing it restores the channel. */
+  renderActions: (message: Message, onOpen: () => void) => ReactNode;
   panelOpen: boolean;
   defaultDraft?: string;
   onDraftChange?: (draft: string) => void;
@@ -50,6 +54,9 @@ export function ChannelView({
       savedScroll.current = null;
     }
   }, [panelOpen]);
+
+  // Focuses after the layout effect, so a restored scroll position doesn't move it away again.
+  const focused = useFocusedMessage(focusedMessageId);
 
   const headingId = `channel-${channel.id}`;
 
@@ -86,9 +93,14 @@ export function ChannelView({
             const author = actors.find(({ id }) => id === message.authorId);
             return author ? (
               <li key={message.id}>
-                <MessageRow message={message} author={author}>
-                  {message.references.map(renderReference)}
-                  {renderReplyLink(message, rememberScroll)}
+                <MessageRow
+                  message={message}
+                  author={author}
+                  selected={message.id === focusedMessageId}
+                  ref={message.id === focusedMessageId ? focused : undefined}
+                >
+                  {renderLinks(message)}
+                  {renderActions(message, rememberScroll)}
                 </MessageRow>
               </li>
             ) : null;

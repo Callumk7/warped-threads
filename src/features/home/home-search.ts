@@ -4,6 +4,8 @@ export type HomeSearch = {
   replyTo?: string;
   task?: string;
   page?: string;
+  /** A message to highlight and focus in the channel or the open thread. */
+  message?: string;
 };
 
 const text = (value: unknown) => (typeof value === "string" ? value : undefined);
@@ -23,5 +25,6 @@ export function validateHomeSearch(search: Record<string, unknown>): HomeSearch 
     replyTo: ambiguous ? undefined : text(search.replyTo),
     task: ambiguous ? undefined : text(search.task),
     page: ambiguous ? undefined : text(search.page),
+    message: text(search.message),
   };
 }

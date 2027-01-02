@@ -20,8 +20,8 @@ export function TaskDetail({
   task: Task;
   project: Project;
   assignee?: Actor;
-  /** The message the task was created from. */
-  source?: { message: Message; author: Actor; channelName: string };
+  /** The message the task was created from, where it is, and a link back to it. */
+  source?: { message: Message; author: Actor; place: string; link: ReactNode };
   renderReference: (reference: ResourceRef) => ReactNode;
   onStatusChange: (status: TaskStatus) => void;
 }) {
@@ -56,9 +56,10 @@ export function TaskDetail({
           <blockquote className="border-l-3 border-border pl-row-x">
             <p>{source.message.text}</p>
             <footer className="text-ui-sm text-text-muted">
-              {source.author.name} in #{source.channelName}
+              {source.author.name} in {source.place}
             </footer>
           </blockquote>
+          {source.link}
         </section>
       ) : null}
       {pages.length > 0 ? (
