@@ -33,6 +33,7 @@ import { ThreadView } from "#/features/channels/thread-view";
 import { PageDetail } from "#/features/pages/page-detail";
 import { ProjectBoard } from "#/features/projects/project-board";
 import { AddTaskControl } from "#/features/tasks/add-task-control";
+import { MessageTaskControl } from "#/features/tasks/message-task-control";
 import { TaskDetail } from "#/features/tasks/task-detail";
 
 import type { HomeSearch } from "./home-search";
@@ -72,6 +73,15 @@ function HomeWorkspace({ store, search }: { store: WorkspaceStore; search: HomeS
     const { anchor } = thread;
     if (anchor?.type === "message" && !discussions.has(anchor.id))
       discussions.set(anchor.id, thread);
+  }
+  // Backlinks are derived: a task created from a message references it, not the other way round.
+  const linkedTasks = new Map<Message["id"], ResourceRef[]>();
+  for (const { id, references } of tasks) {
+    for (const reference of references) {
+      if (reference.type !== "message") continue;
+      const links = linkedTasks.get(reference.id) ?? [];
+      linkedTasks.set(reference.id, [...links, { type: "task", id }]);
+    }
   }
   const original = messages?.find(({ id }) => id === search.replyTo);
   const discussion = original && discussions.get(original.id);
@@ -127,6 +137,25 @@ function HomeWorkspace({ store, search }: { store: WorkspaceStore; search: HomeS
       >
         {count ? `${count} ${count === 1 ? "reply" : "replies"}` : "Reply"}
       </Link>
+    );
+  }
+
+  /** The message's own references and the tasks created from it, each once. */
+  function renderLinks(message: Message) {
+    const links = [...message.references, ...(linkedTasks.get(message.id) ?? [])];
+    const unique = new Map(links.map((link) => [`${link.type}:${link.id}`, link]));
+    return [...unique.values()].map(renderReference);
+  }
+
+  function renderTaskControl(message: Message) {
+    return (
+      <MessageTaskControl
+        message={message}
+        projects={projects}
+        onCreate={({ projectId, title }) =>
+          store.createTask({ projectId, title, source: { type: "message", id: message.id } })
+        }
+      />
     );
   }
 
@@ -219,10 +248,11 @@ function HomeWorkspace({ store, search }: { store: WorkspaceStore; search: HomeS
                   />
                 }
                 renderTask={(task) => (
-                  <ResourceLink
-                    {...detailLink("task", task.id)}
-                    kicker="Task"
-                    label={task.title}
+                  <BoardCard
+                    task={task}
+                    channels={channels}
+                    threads={threads}
+                    search={detailLink("task", task.id).search}
                     selected={task.id === detailId}
                   />
                 )}
@@ -234,8 +264,14 @@ function HomeWorkspace({ store, search }: { store: WorkspaceStore; search: HomeS
                 messages={messages ?? []}
                 actors={actors}
                 headingRef={heading}
-                renderReference={renderReference}
-                renderReplyLink={renderReplyLink}
+                focusedMessageId={search.message}
+                renderLinks={renderLinks}
+                renderActions={(message, rememberScroll) => (
+                  <div className="flex flex-wrap items-baseline gap-x-row-x gap-y-stack">
+                    {renderReplyLink(message, rememberScroll)}
+                    {renderTaskControl(message)}
+                  </div>
+                )}
                 panelOpen={!!detailId}
                 defaultDraft={drafts.current.get(channel.id)}
                 onDraftChange={(draft) => drafts.current.set(channel.id, draft)}
@@ -250,12 +286,15 @@ function HomeWorkspace({ store, search }: { store: WorkspaceStore; search: HomeS
                 kind="Thread"
                 title={discussion?.title ?? `Replies in #${channel.name}`}
                 primarySearch={primarySearch}
+                focusHeading={!search.message}
               >
                 <ThreadView
                   original={original}
                   thread={discussion}
                   actors={actors}
-                  renderReference={renderReference}
+                  focusedMessageId={search.message}
+                  renderLinks={renderLinks}
+                  renderActions={renderTaskControl}
                   defaultDraft={replyDrafts.current.get(original.id)}
                   onDraftChange={(draft) => replyDrafts.current.set(original.id, draft)}
                   onSend={(text) => {
@@ -277,6 +316,7 @@ function HomeWorkspace({ store, search }: { store: WorkspaceStore; search: HomeS
                       task={detail.record}
                       actors={actors}
                       channels={channels}
+                      threads={threads}
                       renderReference={renderReference}
                       onStatusChange={(status) => store.moveTask(detail.record.id, status)}
                     />
@@ -301,26 +341,89 @@ function HomeWorkspace({ store, search }: { store: WorkspaceStore; search: HomeS
   );
 }
 
+/**
+ * Where the message a task was created from is: its channel and, for a reply, the message that
+ * started its thread. Undefined when the task has no source or it is no longer in a channel.
+ */
+function useTaskSource(task: Task, channels: Channel[], threads: Thread[]) {
+  const reference = task.references.find((reference) => reference.type === "message");
+  const { data: message } = useLiveQuery({
+    query: (q) => (reference ? messageQuery(reference.id)(q) : undefined),
+  });
+  const thread =
+    message?.container.type === "thread"
+      ? threads.find(({ id }) => id === message.container.id)
+      : undefined;
+  const { data: original } = useLiveQuery({
+    query: (q) =>
+      thread?.anchor?.type === "message" ? messageQuery(thread.anchor.id)(q) : undefined,
+  });
+  const root = thread ? original : message;
+  const channel =
+    root?.container.type === "channel"
+      ? channels.find(({ id }) => id === root.container.id)
+      : undefined;
+  if (!message || !root || !channel) return undefined;
+  return {
+    message,
+    channel,
+    inThread: !!thread,
+    search: {
+      channel: channel.id,
+      ...(thread ? { replyTo: root.id } : {}),
+      message: message.id,
+    } satisfies HomeSearch,
+  };
+}
+
+function sourcePlace(source: NonNullable<ReturnType<typeof useTaskSource>>) {
+  return `${source.inThread ? "a thread in " : ""}#${source.channel.name}`;
+}
+
+function BoardCard({
+  task,
+  channels,
+  threads,
+  search,
+  selected,
+}: {
+  task: Task;
+  channels: Channel[];
+  threads: Thread[];
+  search: HomeSearch;
+  selected: boolean;
+}) {
+  const source = useTaskSource(task, channels, threads);
+  return (
+    <ResourceLink
+      to="/"
+      search={search}
+      resetScroll={false}
+      kicker={source ? `Task · From ${sourcePlace(source)}` : "Task"}
+      label={task.title}
+      selected={selected}
+    />
+  );
+}
+
 function TaskPanel({
   task,
   actors,
   channels,
+  threads,
   renderReference,
   onStatusChange,
 }: {
   task: Task;
   actors: Actor[];
   channels: Channel[];
+  threads: Thread[];
   renderReference: (reference: ResourceRef) => ReactNode;
   onStatusChange: (status: Task["status"]) => void;
 }) {
-  const source = task.references.find((reference) => reference.type === "message");
   const { data: project } = useLiveQuery({ query: projectQuery(task.projectId) });
-  const { data: message } = useLiveQuery({
-    query: (q) => (source ? messageQuery(source.id)(q) : undefined),
-  });
-  const author = actors.find(({ id }) => id === message?.authorId);
-  const channel = channels.find(({ id }) => id === message?.container.id);
+  const source = useTaskSource(task, channels, threads);
+  const author = actors.find(({ id }) => id === source?.message.authorId);
 
   return (
     project && (
@@ -328,7 +431,19 @@ function TaskPanel({
         task={task}
         project={project}
         assignee={actors.find(({ id }) => id === task.assigneeId)}
-        source={message && author && channel && { message, author, channelName: channel.name }}
+        source={
+          source &&
+          author && {
+            message: source.message,
+            author,
+            place: sourcePlace(source),
+            link: (
+              <Link to="/" search={source.search} className="w-fit underline">
+                Go to message
+              </Link>
+            ),
+          }
+        }
         renderReference={renderReference}
         onStatusChange={onStatusChange}
       />
@@ -349,15 +464,20 @@ function DetailPanel({
   kind,
   title,
   primarySearch,
+  focusHeading = true,
   children,
 }: {
   kind: string;
   title: string;
   primarySearch: Pick<HomeSearch, "channel" | "project">;
+  /** False when something inside the panel takes focus instead, such as a linked message. */
+  focusHeading?: boolean;
   children: ReactNode;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    if (focusHeading) heading.current?.focus({ preventScroll: true });
+  }, []);
 
   return (
     <aside aria-labelledby="detail-heading" className="h-full overflow-auto px-row-x py-row-y">

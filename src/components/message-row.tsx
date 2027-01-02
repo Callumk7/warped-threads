@@ -1,17 +1,33 @@
-import { Children } from "react";
-import type { ReactNode } from "react";
+import { Children, useEffect, useRef } from "react";
+import type { ReactNode, Ref } from "react";
 
 import type { Actor } from "#/domain/actor";
 import type { Message } from "#/domain/message";
 
 import { Avatar } from "./avatar";
 
+/**
+ * A ref for the row of the message with `id`, which is focused once when it appears. It waits for
+ * rows that load after the view, and gives focus again only when `id` changes.
+ */
+export function useFocusedMessage(id: string | undefined) {
+  const row = useRef<HTMLElement>(null);
+  const focusedId = useRef<string>(undefined);
+  useEffect(() => {
+    if (!id) focusedId.current = undefined;
+    if (!row.current || focusedId.current === id) return;
+    focusedId.current = id;
+    row.current.focus();
+  });
+  return row;
+}
+
 const mainClass =
   "grid w-full grid-cols-[auto_minmax(0,1fr)] gap-stack px-row-x py-row-y text-left";
 
 /**
  * Children are links shown under the message, such as its resources and replies. Without
- * `onSelect`, the row isn't a control.
+ * `onSelect`, the row isn't a control. A `selected` row can take focus from a script.
  */
 export function MessageRow({
   message,
@@ -19,12 +35,14 @@ export function MessageRow({
   selected = false,
   onSelect,
   children,
+  ref,
 }: {
   message: Message;
   author: Actor;
   selected?: boolean;
   onSelect?: (message: Message) => void;
   children?: ReactNode;
+  ref?: Ref<HTMLElement>;
 }) {
   const content = (
     <>
@@ -48,7 +66,9 @@ export function MessageRow({
 
   return (
     <article
-      className="grid gap-stack border-b border-border py-row-y text-ui aria-[current=true]:bg-surface-selected"
+      ref={ref}
+      tabIndex={selected ? -1 : undefined}
+      className="grid gap-stack border-b border-border py-row-y text-ui focus-visible:-outline-offset-2 aria-[current=true]:bg-surface-selected"
       aria-current={selected ? "true" : undefined}
     >
       {onSelect ? (

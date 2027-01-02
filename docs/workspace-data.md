@@ -45,7 +45,11 @@ Write only through the store. Each command validates its input with the domain s
 
 A task stores the reference to its source, so the two are created in one write. The source does not get a link back: backlinks are derived.
 
-On a project board, **Add task** opens a title-only form that calls `createTask` for the current project. Cancelling the form writes nothing. The task detail panel calls `moveTask` when the status changes. The same creation form can later be opened from a message, with `source` set to that message.
+On a project board, **Add task** opens a title-only form that calls `createTask` for the current project. Cancelling the form writes nothing. The task detail panel calls `moveTask` when the status changes.
+
+**Create task** on a channel message or thread reply opens the same form with a project picker and the message's first line as the title. It calls `createTask` with `source` set to that message. A message shows its own references and, derived from task references, the tasks created from it, each once with its live status. Board cards name the channel a task came from.
+
+Task details link back to the source with `?channel=<channelId>&message=<messageId>`, adding `replyTo=<originalId>` for a reply so its thread opens. `message` highlights that message and focuses it instead of the panel heading.
 
 Channel reply links use `?channel=<channelId>&replyTo=<messageId>`. The panel resolves the original in the selected channel only. Opening it does not create a thread. The first reply calls `startThread`; subsequent replies call `postMessage` on the same discussion. The channel uses `threadsQuery` and `replyCountsQuery` to show live counts without loading every reply body. Drafts are keyed by the original message, separately from channel drafts.
 
