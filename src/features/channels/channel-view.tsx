@@ -38,6 +38,11 @@ export function ChannelView({
   function rememberScroll() {
     if (!panelOpen && timeline.current) savedScroll.current = timeline.current.scrollTop;
   }
+  // Once the user moves the channel themselves, closing the panel leaves it where they put it.
+  // Scroll events can't tell that apart from the reflow, so this listens for the input instead.
+  function forgetScroll() {
+    savedScroll.current = null;
+  }
 
   useLayoutEffect(() => {
     if (!panelOpen && timeline.current && savedScroll.current !== null) {
@@ -64,6 +69,16 @@ export function ChannelView({
         role="log"
         aria-label={`Messages in #${channel.name}`}
         tabIndex={0}
+        onWheel={forgetScroll}
+        onTouchMove={forgetScroll}
+        onPointerDown={(event) => {
+          // The scrollbar belongs to the timeline itself; messages and links are inside it.
+          if (event.target === event.currentTarget) forgetScroll();
+        }}
+        onKeyDown={(event) => {
+          // Enter only follows links. Other keys can scroll, including Tab by moving focus.
+          if (event.key !== "Enter") forgetScroll();
+        }}
         className="flex min-h-0 flex-1 flex-col-reverse overflow-auto focus-visible:-outline-offset-2"
       >
         <ol className="mx-auto mb-auto w-full max-w-4xl">
@@ -88,6 +103,7 @@ export function ChannelView({
             onDraftChange={onDraftChange}
             onSend={(text) => {
               onSend(text);
+              forgetScroll();
               // Zero is the bottom of a reversed column. The browser then keeps it there.
               if (timeline.current) timeline.current.scrollTop = 0;
             }}

@@ -27,6 +27,7 @@ const { data: task } = useLiveQuery({ query: taskQuery(id) }); // undefined if t
 | --------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `actorsQuery`, `channelsQuery`, `projectsQuery`, `tasksQuery`, `pagesQuery` | `messageQuery`, `threadQuery`, `projectQuery`, `taskQuery` |
 | `messagesQuery({ type: "channel", id })`, or `"thread"`, oldest first       |                                                            |
+| `threadsQuery`, and `replyCountsQuery` for the number of replies in each    |                                                            |
 
 DB sorts by ID unless told otherwise. Records in sidebar lists therefore have a `position`, which only exists in this store. New tasks go last.
 

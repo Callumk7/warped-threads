@@ -9,7 +9,10 @@ import { Avatar } from "./avatar";
 const mainClass =
   "grid w-full grid-cols-[auto_minmax(0,1fr)] gap-stack px-row-x py-row-y text-left";
 
-/** Children are the message's linked resources. Without `onSelect`, the row isn't a control. */
+/**
+ * Children are links shown under the message, such as its resources and replies. Without
+ * `onSelect`, the row isn't a control.
+ */
 export function MessageRow({
   message,
   author,

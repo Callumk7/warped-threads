@@ -266,6 +266,32 @@ it.each(["Back", "Close"])(
   },
 );
 
+it.each<[string, (log: HTMLElement) => Promise<void>]>([
+  [
+    "a channel message is sent",
+    async () => {
+      await type("Newest message", "main textarea");
+      await click(find("main button", "Send"));
+    },
+  ],
+  [
+    "the channel is scrolled",
+    async (log) => {
+      log.dispatchEvent(new Event("wheel", { bubbles: true }));
+      log.scrollTop = 0;
+    },
+  ],
+])("keeps the new channel position on Close when %s beside a thread", async (_, move) => {
+  await open("/");
+  const log = find("main [role=log]");
+  log.scrollTop = -120;
+  await click(find("main a", "4 replies"));
+  await move(log);
+  expect(log.scrollTop).toBe(0);
+  await click(find("aside a", "Close"));
+  expect(log.scrollTop).toBe(0);
+});
+
 it("collapses and restores the sidebar", async () => {
   await open("/");
   const toggle = find("button", "Hide sidebar");
